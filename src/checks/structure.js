@@ -1,18 +1,18 @@
 const rules = [
   {
     id: 'mp4-faststart', severity: 'warning', category: 'delivery',
-    message: 'The MP4 index follows media data. Startup may require extra range requests or downloading the file.',
+    message: 'MP4 index follows media data; startup may be slow.',
     check: (structure) => structure.faststart === false,
     fix: { allStreams: true, args: ['-c', 'copy', '-movflags', '+faststart'], note: 'Remuxes all tracks without re-encoding. The output container must support every track.' }
   },
   {
     id: 'mp4-structure-invalid', severity: 'error', category: 'playback',
-    message: 'A top-level MP4 box is truncated or has an invalid size.',
+    message: 'A top-level MP4 box is truncated or invalid.',
     check: (structure) => structure.status === 'invalid'
   },
   {
     id: 'mp4-structure-limited', severity: 'warning', category: 'inspection',
-    message: 'MP4 structure inspection reached its box limit; index placement remains unknown.',
+    message: 'MP4 box limit reached; index placement unknown.',
     check: (structure) => structure.status === 'limited'
   }
 ]

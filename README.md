@@ -83,7 +83,7 @@ console.log(report.issues)
 // [{
 //   rule: 'mp4-faststart',
 //   severity: 'warning',
-//   message: 'The MP4 index follows media data. Startup may require extra requests or downloading file.',
+//   message: 'MP4 index follows media data; startup may be slow.',
 //   file: './tests/fixtures/late-index.mp4',
 //   category: 'delivery',
 //   evidence: [Object],

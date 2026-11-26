@@ -27,7 +27,7 @@ const containerConcern = (metadata, streams, structure) => {
   if (format.split(',').includes('mov') && mp4Brands.has(brand)) { codecs = ['h264', 'hevc', 'av1', 'aac', 'mp3'] }
   if (codecs && streams.every((stream) => codecs.includes(stream.codec_name))) { return null }
   return {
-    message: 'This container/codec combination has not been verified for browser playback.',
+    message: 'Unverified container/codec combination.',
     evidence: { format, brand, codecs: streams.map((stream) => stream.codec_name) }
   }
 }

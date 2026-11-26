@@ -5,6 +5,17 @@ import structureRules from './checks/structure.js'
 import { summarize, suggestion } from './_lib.js'
 
 const aliases = { libopus: 'opus' }
+// e.g. "unsupported in firefox, conditional in chrome, edge +3"
+const describeGaps = (support) => {
+  const groups = Object.groupBy(Object.keys(support).filter((browser) => support[browser].status !== 'supported'), (browser) => support[browser].status)
+  return ['unsupported', 'conditional', 'unknown'].filter((status) => groups[status]).map((status) => {
+    const names = groups[status]
+    if (names.length === Object.keys(support).length && names.length > 1) { return `${status} in all browsers` }
+    let more = ''
+    if (names.length > 2) { more = ` +${names.length - 2}` }
+    return `${status} in ${names.slice(0, 2).join(', ')}${more}`
+  }).join('; ')
+}
 const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}) => {
   const streams = (metadata.streams || []).filter((stream) => ['audio', 'video'].includes(stream.codec_type) && !stream.disposition?.attached_pic)
   const kind = streams.some((stream) => stream.codec_type === 'video') ? 'video' : 'audio'
@@ -27,10 +38,10 @@ const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}
       const unsupported = browsers.some((browser) => alternatives.every((item) => item.support[browser].status === 'unsupported'))
       let severity = 'warning'
       if (unsupported) { severity = 'error' }
-      add('codec-support', severity, `${stream.codec_name}: browser support is limited, conditional, or unknown.`, { stream: stream.index, evidence: { codec: stream.codec_name, profile: stream.profile }, support })
+      add('codec-support', severity, `${stream.codec_name}: ${describeGaps(support)}.`, { stream: stream.index, evidence: { codec: stream.codec_name, profile: stream.profile }, support })
     }
   }
-  if (!streams.length) { add('no-media', 'error', 'No playable audio or video streams were found.') }
+  if (!streams.length) { add('no-media', 'error', 'No playable audio or video streams.') }
   streams.forEach((stream, index) => {
     assess(stream, assessments[index])
     presentation.forEach((rule) => {
