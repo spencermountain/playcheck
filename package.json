@@ -1,6 +1,6 @@
 {
   "name": "playcheck",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "determine if media-files play properly in browsers",
   "repository": "github:spencermountain/playcheck",
   "author": "Spencer Kelly <spencermountain@gmail.com> (https://spencermountain.dev)",
@@ -32,9 +32,9 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "tape": "^5.10.2",
-    "tap-dancer": "0.4.2",
-    "eslint": "10.11.0"
+    "eslint": "10.15.0",
+    "tap-dancer": "0.4.4",
+    "tape": "^5.11.0"
   },
   "license": "MIT",
   "bin": {

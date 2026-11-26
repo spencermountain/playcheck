@@ -1,6 +1,6 @@
 const rules = [
   {
-    id: 'hevc-sample-entry', severity: 'warning', category: 'playback',
+    id: 'hevc-sample-entry', severity: 'warning', category: 'playback', browsers: ['safari', 'ios_saf'],
     message: 'HEVC is tagged hev1; hvc1 is safer for Apple devices.',
     check: (stream, container) => container === 'mp4' && stream.codec_name === 'hevc' && stream.codec_tag_string === 'hev1',
     evidence: (stream) => ({ tag: stream.codec_tag_string }),

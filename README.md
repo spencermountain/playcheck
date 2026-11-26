@@ -8,7 +8,9 @@
       <a href="https://github.com/spencermountain">Spencer Kelly</a>
     </sub>
   </div>
-  <img height="32px" src="https://user-images.githubusercontent.com/399657/68221824-09809d80-ffb8-11e9-9ef0-6ed3574b0ce8.png"/>
+  <div>
+    <img width="300" height="8" alt="image" src="https://github.com/user-attachments/assets/a8454327-add3-4486-ad7d-c24be50f9d8d" />
+  </div>
 </div>
 <!--2nd row-->
 <div align="center">
@@ -36,16 +38,16 @@ In practice, reliable playback has proven difficult, based on complex media file
   <img height="60px" src="https://user-images.githubusercontent.com/399657/68221632-b9094000-ffb7-11e9-99e0-b48edd6cdf8a.png"/>
 </div>
 
-This library is a ***linter*** for audio and video files - a tool to inspect internal details and determine if given files are likely to play properly in modern browsers, of have any concerns.
-
+This library is a _**linter**_ for audio and video files - a tool to inspect internal details and determine if given files are likely to play properly in modern browsers, or have any concerns.
 
 <!-- spacer -->
 <img height="20px" src="https://user-images.githubusercontent.com/399657/68221862-17ceb980-ffb8-11e9-87d4-7b30b6488f16.png"/>
 
 This is surprisingly difficult -
-* not just because all of the *arcane details* about codecs,
-* not just because of the *stone-age tooling*,
-* but mostly - because it's hard to get detailed answers about browser support
+
+- not just because all of the _arcane details_ about codecs,
+- not just because of the _stone-age tooling_,
+- but mostly - because it's hard to get detailed answers about browser support
 
 This library is for validating only, and does not make any modifications to any files.
 
@@ -65,6 +67,7 @@ sudo apt install ffmpeg
 ```
 
 ## Usage
+
 ```bash
 npx playcheck /path/to/movies
 npx playcheck /path/to/movies/my-movie.mp4
@@ -72,7 +75,34 @@ npx playcheck /path/to/movies/my-movie.mp4
 npx playcheck /path/to/music/ballads --json
 ```
 
+Each file is listed with its status, and any warnings or errors beneath it.
+
+```bash
+# only care about some browsers
+npx playcheck ./media --browsers=firefox,safari
+
+# only show files with problems
+npx playcheck ./media --quiet
+```
+
+| option | |
+| --- | --- |
+| `--audio`, `--video` | only check audio or video files |
+| `--browsers <list>` | comma-separated browsers to target (alias: `--browser`) |
+| `--os <name>` | operating system to target |
+| `--fail-on <level>` | exit non-zero on `error` (default) or `warning` |
+| `-q`, `--quiet` | hide files that passed |
+| `--concurrency <n>` | files to check at once (default 4) |
+| `--overrides <file>` | JSON file of support overrides |
+| `--ffprobe <path>` | path to the ffprobe binary |
+| `--json` | print the full report as JSON |
+
+`playcheck --help` lists the valid browser and system names.
+
+The exit code is `0` when nothing failed, `1` when a file has an error (or a warning, with `--fail-on=warning`), and `2` when a file could not be read or the command was invalid.
+
 #### Js API
+
 ```js
 import { checkAudio, checkVideo, checkGlob } from 'playcheck'
 
@@ -107,16 +137,19 @@ The batch result contains only `files`, with no accumulated issues or status.
 Each file report includes its own compatibility snapshot details. To select only
 video or audio files in a batch, pass `{ kind: 'video' }` or `{ kind: 'audio' }`.
 
+Files are checked 4 at a time; pass `{ concurrency: 8 }` to change this. To follow progress,
+pass `onStart(files)`, called once with the sorted file list, and `onResult(report)`, called
+for each file in that order (with `null` for files skipped by `kind`).
 
----
-
+<!-- spacer -->
+<img height="20px" src="https://user-images.githubusercontent.com/399657/68221862-17ceb980-ffb8-11e9-87d4-7b30b6488f16.png"/>
 
 ### Details
 
 Browser support is determined at time of each release, and not a live lookup.
 
 Support information may lag behind browser changes.
-Develppers can run `pnpm run update` to refresh the snapshot;
+Developers can run `pnpm run update` to refresh the snapshot;
 
 The following checks run where applicable to the file and its streams.
 
@@ -143,5 +176,20 @@ The following checks run where applicable to the file and its streams.
 - Audio codecs outside the common AAC, MP3, Opus, Vorbis, FLAC, and 8-bit unsigned / 16-bit little-endian PCM set (`unusual-audio`).
 - More than two audio channels, where playback or downmixing depends on the browser and device (`multichannel-audio`).
 
+<!-- spacer -->
+<img height="20px" src="https://user-images.githubusercontent.com/399657/68221862-17ceb980-ffb8-11e9-87d4-7b30b6488f16.png"/>
+
+### See also
+
+- [caniuse](https://caniuse.com) - the source of playcheck's browser-support snapshot
+- [browser-compat-data](https://github.com/mdn/browser-compat-data) - MDN's machine-readable browser support data
+- [Media Capabilities API](https://developer.mozilla.org/en-US/docs/Web/API/Media_Capabilities_API) and [canPlayType()](https://developer.mozilla.org/en-US/docs/Web/API/HTMLMediaElement/canPlayType) - ask one browser, at runtime, whether it can play a format
+- [FFprobe](https://ffmpeg.org/ffprobe.html) - the inspection tool playcheck runs on each file
+- [MediaInfo](https://mediaarea.net/en/MediaInfo) and [mediainfo.js](https://github.com/buzz/mediainfo.js) - detailed technical metadata for media files
+- [MP4Box.js](https://github.com/gpac/mp4box.js) - parse MP4 box structure in JavaScript
+- MDN's guides to [web video codecs](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Video_codecs) and [media containers](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Containers)
+
+<!-- spacer -->
+<img height="20px" src="https://user-images.githubusercontent.com/399657/68221862-17ceb980-ffb8-11e9-87d4-7b30b6488f16.png"/>
 
 MIT - PRs welcome

@@ -39,4 +39,13 @@ const probe = (file, options = {}) => new Promise((resolve, reject) => {
   })
 })
 
+// Confirms FFprobe can run at all, so a missing install fails once rather than once per file.
+const ensureProbe = (options = {}) => new Promise((resolve, reject) => {
+  const executable = options.ffprobePath || process.env.FFPROBE_PATH || 'ffprobe'
+  const child = spawn(executable, ['-version'], { stdio: 'ignore', windowsHide: true })
+  child.on('error', () => reject(new Error(`FFprobe not found (${executable}). Install FFmpeg (macOS: brew install ffmpeg, Debian/Ubuntu: sudo apt install ffmpeg) or set FFPROBE_PATH.`)))
+  child.on('close', resolve)
+})
+
+export { ensureProbe }
 export default probe

@@ -10,7 +10,8 @@ import expectations from '../tests/fixtures/expectations.json' with { type: 'jso
 
 const directory = fileURLToPath(new URL('../tests/fixtures/', import.meta.url))
 const output = await mkdtemp(join(tmpdir(), 'playcheck-fixes-'))
-const options = { browsers: ['chrome'] }
+// Safari is included so Safari-only rules (hevc-sample-entry) are exercised.
+const options = { browsers: ['chrome', 'safari'] }
 const results = new Map()
 const inspect = async (name) => {
   if (!results.has(name)) { results.set(name, (await checkGlob(join(directory, name), options)).files[0]) }

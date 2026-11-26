@@ -1,6 +1,7 @@
 import inputs from './inputs.js'
 import { configure, checkFile } from './check.js'
 import { summarize } from './_lib.js'
+import { ensureProbe } from './probe.js'
 import { listRules } from './checks/index.js'
 import loadCompatibility from './compat/index.js'
 
@@ -14,6 +15,7 @@ const checkGlob = async (input, options = {}) => {
   if (!Number.isInteger(concurrency) || concurrency < 1) { throw new Error('concurrency must be a positive integer') }
   const config = await configure(options)
   const discovered = await inputs(input)
+  if (discovered.files.length) { await ensureProbe(options) }
   const files = discovered.errors.map((error) => ({ file: error.file, ...config.details, ...summarize([], [error]) }))
   // Optional progress hooks: onStart gets the sorted file list, then onResult fires once
   // per file in that order, with null for files filtered out by kind.

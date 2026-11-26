@@ -45,6 +45,8 @@ const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}
   streams.forEach((stream, index) => {
     assess(stream, assessments[index])
     presentation.forEach((rule) => {
+      // Rules that only concern certain browsers are skipped when none of them are targeted.
+      if (rule.browsers && !rule.browsers.some((browser) => browsers.includes(browser))) { return }
       if (rule.check(stream, containerType)) {
         const support = Object.fromEntries(browsers.map((browser) => [browser, resolveSupport(compatibility, rule.id, browser, context(stream))]))
         if (Object.values(support).every((entry) => entry.status === 'supported')) { return }
