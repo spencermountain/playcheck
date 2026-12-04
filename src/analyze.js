@@ -36,12 +36,20 @@ const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}
       // Only fail when every track of this type is unsupported in the same browser.
       const alternatives = assessments.filter((item, index) => streams[index].codec_type === stream.codec_type)
       const unsupported = browsers.some((browser) => alternatives.every((item) => item.support[browser].status === 'unsupported'))
-      let severity = 'warning'
-      if (unsupported) { severity = 'error' }
+      let severity = 'concern'
+      if (unsupported) { severity = 'problem' }
       add('codec-support', severity, `${stream.codec_name}: ${describeGaps(support)}.`, { stream: stream.index, evidence: { codec: stream.codec_name, profile: stream.profile }, support })
     }
   }
-  if (!streams.length) { add('no-media', 'error', 'No playable audio or video streams.') }
+  if (!streams.length) { add('no-media', 'problem', 'No playable audio or video streams.') }
+  const diagnostics = metadata.diagnostics || []
+  if (diagnostics.length) {
+    const total = diagnostics.reduce((sum, item) => sum + item.count, 0)
+    const first = diagnostics[0]
+    let more = ''
+    if (total > 1) { more = ` (+${total - 1} more)` }
+    add('decode-error', 'problem', `${first.source ? `${first.source}: ` : ''}${first.message}${more}`, { evidence: { errors: diagnostics.slice(0, 20), total } })
+  }
   streams.forEach((stream, index) => {
     assess(stream, assessments[index])
     presentation.forEach((rule) => {
@@ -60,7 +68,7 @@ const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}
   })
   const container = containerConcern(metadata, streams, structure)
   if (container) {
-    add('container-support', 'warning', container.message, {
+    add('container-support', 'concern', container.message, {
       evidence: container.evidence,
       support: Object.fromEntries(browsers.map((browser) => [browser, { status: 'unknown' }]))
     })

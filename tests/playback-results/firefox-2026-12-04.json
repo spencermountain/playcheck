@@ -1,0 +1,747 @@
+{
+  "browser": "firefox",
+  "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0",
+  "recordedAt": "2026-12-04T15:46:35.004Z",
+  "host": {
+    "platform": "darwin",
+    "release": "27.2.0",
+    "arch": "arm64"
+  },
+  "answers": {
+    "ok": "picture and sound played normally",
+    "concern": "played, with minor glitches (stutter, brief freeze, slow start)",
+    "problem": "video or audio did not work, or did not play"
+  },
+  "results": [
+    {
+      "file": "ok-h264-aac.mp4",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "3d1c88f400f656df9a8ba4724b73a6f15fac1864463e393fa5259532a1bf7947",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.14675,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 28,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-vp9-opus.webm",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "e479228d9944ca1e2b9165bf22d8008b371c1bdb0fafe293146d025f888e4a58",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.861854,
+        "error": null,
+        "duration": 3.008,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 24,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-aac.m4a",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "9143e1ab9682db7deeb6daba1b276bd364a6e88213e48d056d10fa5aaac2eaef",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.715125,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": null,
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-mp3.mp3",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "40ee90f87dc2350083da5db7896a7cd8c287100d72132963acf097430366b3ad",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.8625,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": null,
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-moov-at-end.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "acc43aec5ad04a96caa0035b4dc0589acef01f4ee45fc8cc6f4a89ed6ed352b8",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.71452,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 46,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-fragmented.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "8fbc8f9d910fd2b9a2e38f9cad94d5e056e4ac3ece3f5e74bdc66fe2b82575a3",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.145583,
+        "error": null,
+        "duration": 3.083333,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 29,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-interlaced.mp4",
+      "expect": "concern",
+      "answer": "concern",
+      "sha256": "18003f1140968868ddba6f98408dd4ae509bab4f0fcf0af1cc4a35b20190f40b",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-surround.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "17e5b1d0be117e8d40328f469876f7fccc43d1ead00129f31e6476c5ed3cfb4d",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-no-audio.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "417a1701b9b2730534b5f2185f32d3744d60697cbeb8aedff238e3ff43bd7487",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.253124,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 59,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-60fps.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "39b5d08d13fb5df55ce2972a85e397691c8421d828181eb8a6c55e8f7ef4fbe1",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.723687,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 108,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-flac.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "567d165deb84921d8f2a9770c9938518a3dd30b4ed6ad151c3dc868378db52aa",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.579645,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 20,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-hevc-hvc1.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "2109ae7d0d8d4ad399f4996de9d1fdb85164f55408cb16160d59f0aecc78631e",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.580062,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 19,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-hdr-hevc.mp4",
+      "expect": "concern",
+      "answer": "concern",
+      "sha256": "3653caa792809fb3423b7d8c0b457260783da7bfa0b98ddf7b40a01af25c8d60",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-vp9-profile2.webm",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "10cc08709f51555451b136b64c07bc34921806a6deeff96c01a8446d27b252b9",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3.008,
+        "error": null,
+        "duration": 3.008,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-av1-opus.webm",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "216d20aba31f73ff18cc03e860e9cb1e50b815fa34982f6bcd032ae7ea92f4e2",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.992187,
+        "error": null,
+        "duration": 3.008,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 49,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-mmco.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "3fa05409eafeebe90aa82352d5c0ff2a48cf25cf1cf138ba42c1237f35a527e4",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "3: void mozilla::AppleVTDecoder::OnDecodeError(OSStatus): OnDecodeError:ffffcd93",
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-corrupt-start.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "b2e4d562ef3a90199a0496a90af70e89948ab51475ce84d71a58bed3c540a025",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "3: void mozilla::AppleVTDecoder::OnDecodeError(OSStatus): OnDecodeError:ffffcd93",
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-truncated.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "edf46c2fde46f75037a39d327968d55b1824f2d9e1bb9f5a76e48dc120ddd66a",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "error"
+        ],
+        "maxTime": 0.862958,
+        "error": "3: Result<already_AddRefed<MediaRawData>, MediaResult> mozilla::SampleIterator::GetNext(): Sample data byte range beyond end of resource",
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 26,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-missing-moov.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "d2e7e9a54ab697b90aadb9504ae738392930e03dbbfe4c9cfde343c22917282f",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: NS_ERROR_DOM_MEDIA_METADATA_ERR (0x806e0006) - static MP4Metadata::ResultAndByteBuffer mozilla::MP4Metadata::Metadata(ByteStream *): Cannot parse metadata",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable."
+      }
+    },
+    {
+      "file": "problem-garbage.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "1b2244efdbab739abd2aad2be9e5531901f2af646bbda0ce9704309aa428837c",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: NS_ERROR_DOM_MEDIA_METADATA_ERR (0x806e0006) - static MP4Metadata::ResultAndByteBuffer mozilla::MP4Metadata::Metadata(ByteStream *): Cannot parse metadata",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable."
+      }
+    },
+    {
+      "file": "problem-empty.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: 416: Range Not Satisfiable",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable."
+      }
+    },
+    {
+      "file": "problem-hevc-hev1.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "bd3cfca6d8606c2ee8b8b2f23a71a16fb1099dcb358cedb033653c7dfe8979c6",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-444.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "2d74e38627fe0c6495d832ef292edfa486c1eea3b2eaf2ca1183f388b3db023d",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "3: auto mozilla::SupportChecker::AddMediaFormatChecker(const TrackInfo &)::(lambda)::operator()() const: Decoder may not have the capability to handle the requested video format with YUV444 chroma subsampling.",
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-10bit.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "aeafbf59dcd3d7f07ab042c5edff0b264f810361b95c2f380bd50165d5e24348",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-ac3-audio.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "93b57e6a0b1cd9f593db82a80915263940479a7774b7a70154793fc124ac1fa0",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-mpeg4-part2.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "37c0c99530cb24bb3cb2b062a4b5d67cbcdcb95b489be3956f2457f901e20d18",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-mkv-h264.mkv",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "deba9f85ea71d1d4d4795c1708188d4d930f9db641be6149e810052d5af281d8",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3.029333,
+        "error": null,
+        "duration": 3.029333,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-mpeg2.ts",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "6722043805f5b87e18d23b17f4a61f3e52cc86c48d938ac3861bcb818a3c7204",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: Failed to init decoder",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable."
+      }
+    },
+    {
+      "file": "problem-prores.mov",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "2ea841975476c459a26a8bfbe7e0db9e639bd65e89963481cc323ad5d10bb888",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: NS_ERROR_DOM_MEDIA_DEMUXER_ERR (0x806e000c) - virtual RefPtr<MP4Demuxer::InitPromise> mozilla::MP4Demuxer::Init(): No MP4 audio () or video () tracks",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable."
+      }
+    },
+    {
+      "file": "problem-avi.avi",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "4432a7c137a107de27b3ea32b387cc51f63bcc04dc61679514a1d1cbe4ceed5c",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: Failed to init decoder",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The media resource indicated by the src attribute or assigned media provider object was not suitable."
+      }
+    }
+  ]
+}

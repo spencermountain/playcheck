@@ -13,6 +13,8 @@
     "fixtures": "node scripts/02-fixtures.js",
     "browser": "node scripts/03-browser.js",
     "verify:fixtures": "node scripts/05-verify-fixtures.js",
+    "files:generate": "node scripts/files/generate.js",
+    "files:test": "node scripts/files/test.js",
     "prepublishOnly": "pnpm lint && pnpm test && pnpm run verify:fixtures"
   },
   "type": "module",

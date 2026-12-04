@@ -1,7 +1,15 @@
+// Two classes of issue: a 'problem' means the file is unlikely to play in at least one
+// targeted browser; a 'concern' is worth knowing but should not stop playback.
+const severities = {
+  problem: 'Likely to stop playback in at least one targeted browser.',
+  concern: 'Worth knowing, but not expected to stop playback.'
+}
+
+// File status: passed, concern, problem, or error (the file could not be inspected).
 const summarize = (issues, errors = []) => {
   let status = 'passed'
-  if (issues.some((issue) => issue.severity === 'warning')) { status = 'warning' }
-  if (issues.some((issue) => issue.severity === 'error')) { status = 'failed' }
+  if (issues.some((issue) => issue.severity === 'concern')) { status = 'concern' }
+  if (issues.some((issue) => issue.severity === 'problem')) { status = 'problem' }
   if (errors.length) { status = 'error' }
   return { status, issues, errors }
 }
@@ -20,4 +28,4 @@ const suggestion = (fix, file, streams, stream) => {
   return { command: `ffmpeg ${args.map(quote).join(' ')}`, args, output, note: fix.note }
 }
 
-export { summarize, suggestion }
+export { severities, summarize, suggestion }

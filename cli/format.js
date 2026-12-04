@@ -2,11 +2,11 @@ import { basename } from 'node:path'
 
 const codes = { bold: 1, dim: 2, red: 31, green: 32, yellow: 33, magenta: 35 }
 const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
-// One look per file status; issue severities reuse the failed/warning looks.
+// One look per file status; issue severities reuse the problem/concern looks.
 const looks = {
   passed: { icon: '✔', color: 'green', label: 'passed' },
-  warning: { icon: '⚠', color: 'yellow', label: 'warned' },
-  failed: { icon: '✖', color: 'red', label: 'failed' },
+  concern: { icon: '⚠', color: 'yellow', label: 'concern', plural: 'concerns' },
+  problem: { icon: '✖', color: 'red', label: 'problem', plural: 'problems' },
   error: { icon: '⊘', color: 'magenta', label: 'unreadable' }
 }
 
@@ -22,12 +22,14 @@ const oneLine = (text, width) => {
   return `${flat.slice(0, Math.max(width - 1, 1))}…`
 }
 
-// A file's name with its status icon, then its issues hanging off a rounded left border.
-const fileBlock = (file, { color = false, width = 100 } = {}) => {
+// A file's name with its status icon. Problems (and read errors) hang beneath it off a
+// rounded left border; concerns only show with verbose.
+const fileBlock = (file, { color = false, width = 100, verbose = false } = {}) => {
   const paint = painter(color)
   const look = looks[file.status]
+  const shown = file.issues.filter((issue) => verbose || issue.severity === 'problem')
   const rows = [
-    ...file.issues.map((issue) => ({ look: issue.severity === 'error' ? looks.failed : looks.warning, rule: issue.rule, message: issue.message })),
+    ...shown.map((issue) => ({ look: issue.severity === 'problem' ? looks.problem : looks.concern, rule: issue.rule, message: issue.message })),
     ...file.errors.map((error) => ({ look: looks.error, rule: 'unreadable', message: error.message }))
   ]
   const pad = Math.max(0, ...rows.map((row) => row.rule.length))
@@ -44,7 +46,7 @@ const summary = (files, { color = false } = {}) => {
   const paint = painter(color)
   const totals = Object.entries(looks).map(([status, look]) => {
     const count = files.filter((file) => file.status === status).length
-    const text = `${look.icon} ${count} ${look.label}`
+    const text = `${look.icon} ${count} ${count === 1 ? look.label : look.plural || look.label}`
     return count ? paint(text, look.color, 'bold') : paint(text, 'dim')
   })
   let noun = 'files'
@@ -52,13 +54,14 @@ const summary = (files, { color = false } = {}) => {
   return `${totals.join('   ')}   ${paint(`· ${files.length} ${noun}`, 'dim')}`
 }
 
-const format = (report, options) => [...report.files.map((file) => fileBlock(file, options)), summary(report.files, options)].join('\n\n')
+const format = (report, options) => [...report.files.map((file) => fileBlock(file, options)), '', summary(report.files, options)].join('\n')
 
 // Prints files in order as they finish; the spinner (TTY only) names the file being waited on.
-const reporter = (stream, { color = false, quiet = false } = {}) => {
+// quiet prints only files with problems or read errors.
+const reporter = (stream, { color = false, quiet = false, verbose = false } = {}) => {
   const paint = painter(color)
   const live = Boolean(stream.isTTY)
-  const options = () => ({ color, width: stream.columns || 100 })
+  const options = () => ({ color, verbose, width: stream.columns || 100 })
   let pending = []
   let index = 0
   let frame = 0
@@ -85,7 +88,7 @@ const reporter = (stream, { color = false, quiet = false } = {}) => {
     // A null result means the file was filtered out, so nothing is printed for it.
     result: (file) => {
       clear()
-      if (file && !(quiet && file.status === 'passed')) { stream.write(`${fileBlock(file, options())}\n\n`) }
+      if (file && !(quiet && ['passed', 'concern'].includes(file.status))) { stream.write(`${fileBlock(file, options())}\n`) }
       if (!timer) { return }
       index += 1
       if (index < pending.length) { draw() } else { stop() }
@@ -93,7 +96,11 @@ const reporter = (stream, { color = false, quiet = false } = {}) => {
     done: (files) => {
       stop()
       if (live) { stream.write('\u001b[?25h') }
-      if (files) { stream.write(`${summary(files, options())}\n`) }
+      if (!files) { return }
+      stream.write(`\n${summary(files, options())}\n`)
+      if (!verbose && files.some((file) => file.issues.some((issue) => issue.severity === 'concern'))) {
+        stream.write(`${paint('Concerns are hidden; use --verbose or --json to see them.', 'dim')}\n`)
+      }
     }
   }
 }
@@ -106,8 +113,10 @@ const usage = (browsers) => ({
     ['--audio, --video', 'only check audio or video files'],
     ['--browsers <list>', 'comma-separated browsers to target (alias: --browser)'],
     ['--os <name>', 'operating system to target'],
-    ['--fail-on <level>', 'exit non-zero on error (default) or warning'],
-    ['-q, --quiet', 'hide files that passed'],
+    ['--deep', 'decode every frame to find corruption (slow)'],
+    ['--fail-on <level>', 'exit 1 on any problem (default) or concern'],
+    ['-v, --verbose', 'also list concerns beneath each file'],
+    ['-q, --quiet', 'only show files with problems'],
     ['--concurrency <n>', 'files to check at once (default 4)'],
     ['--overrides <file>', 'JSON file of support overrides'],
     ['--ffprobe <path>', 'path to the ffprobe binary'],

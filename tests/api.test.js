@@ -19,7 +19,7 @@ test('public entry points', (t) => {
 
 test('ordinary AVC and AAC has no known failures', (t) => {
   const result = inspect([video, audio])
-  t.equal(result.issues.filter((issue) => issue.severity === 'error').length, 0)
+  t.equal(result.issues.filter((issue) => issue.severity === 'problem').length, 0)
   t.end()
 })
 
@@ -29,10 +29,10 @@ test('video checks include incompatible audio', (t) => {
   t.end()
 })
 
-test('HDR and interlacing produce presentation warnings', (t) => {
+test('HDR and interlacing produce concerns', (t) => {
   const result = inspect([{ ...video, color_transfer: 'smpte2084', field_order: 'tt' }])
-  t.ok(result.issues.some((issue) => issue.severity === 'warning' && issue.rule === 'hdr-color'))
-  t.ok(result.issues.some((issue) => issue.severity === 'warning' && issue.rule === 'interlaced-video'))
+  t.ok(result.issues.some((issue) => issue.severity === 'concern' && issue.rule === 'hdr-color'))
+  t.ok(result.issues.some((issue) => issue.severity === 'concern' && issue.rule === 'interlaced-video'))
   t.end()
 })
 
@@ -43,6 +43,6 @@ test('cover art does not turn audio into video', (t) => {
 })
 
 test('an empty media file is an error', (t) => {
-  t.ok(inspect([]).issues.some((issue) => issue.severity === 'error' && issue.rule === 'no-media'))
+  t.ok(inspect([]).issues.some((issue) => issue.severity === 'problem' && issue.rule === 'no-media'))
   t.end()
 })

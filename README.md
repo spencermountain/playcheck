@@ -75,7 +75,19 @@ npx playcheck /path/to/movies/my-movie.mp4
 npx playcheck /path/to/music/ballads --json
 ```
 
-Each file is listed with its status, and any warnings or errors beneath it.
+Each file gets one line. Findings come in two classes:
+
+- **problems** (`✖`) make it unlikely the file will play in at least one target browser: decoder errors, broken file structure, no media streams, or a codec a browser does not support. They are listed beneath the file.
+- **concerns** (`⚠`) are worth knowing but should not stop playback, such as a late MP4 index, HDR, or surround audio. The file is marked, but the details are hidden unless you pass `--verbose`.
+
+```
+✔ intro.mp4
+⚠ late-index.mp4
+✖ broken.mp4
+  ╰ ✖ decode-error  h264: mmco: unref short failure (+3 more)
+
+✔ 1 passed   ⚠ 1 concern   ✖ 1 problem   ⊘ 0 unreadable   · 3 files
+```
 
 ```bash
 # only care about some browsers
@@ -83,6 +95,9 @@ npx playcheck ./media --browsers=firefox,safari
 
 # only show files with problems
 npx playcheck ./media --quiet
+
+# decode every frame, to catch corruption past the start of each file (slow)
+npx playcheck ./media --deep
 ```
 
 | option | |
@@ -90,8 +105,10 @@ npx playcheck ./media --quiet
 | `--audio`, `--video` | only check audio or video files |
 | `--browsers <list>` | comma-separated browsers to target (alias: `--browser`) |
 | `--os <name>` | operating system to target |
-| `--fail-on <level>` | exit non-zero on `error` (default) or `warning` |
-| `-q`, `--quiet` | hide files that passed |
+| `--deep` | decode every frame with FFmpeg to find corruption (slow) |
+| `--fail-on <level>` | exit 1 on any `problem` (default) or `concern` |
+| `-v`, `--verbose` | also list concerns beneath each file |
+| `-q`, `--quiet` | only show files with problems |
 | `--concurrency <n>` | files to check at once (default 4) |
 | `--overrides <file>` | JSON file of support overrides |
 | `--ffprobe <path>` | path to the ffprobe binary |
@@ -99,7 +116,7 @@ npx playcheck ./media --quiet
 
 `playcheck --help` lists the valid browser and system names.
 
-The exit code is `0` when nothing failed, `1` when a file has an error (or a warning, with `--fail-on=warning`), and `2` when a file could not be read or the command was invalid.
+The exit code is `0` when nothing failed, `1` when a file has a problem (or a concern, with `--fail-on=concern`), and `2` when a file could not be read or the command was invalid.
 
 #### Js API
 
@@ -112,7 +129,7 @@ const report = await checkVideo('./movie.mp4', {
 console.log(report.issues)
 // [{
 //   rule: 'mp4-faststart',
-//   severity: 'warning',
+//   severity: 'concern',
 //   message: 'MP4 index follows media data; startup may be slow.',
 //   file: './tests/fixtures/late-index.mp4',
 //   category: 'delivery',
@@ -123,7 +140,10 @@ console.log(report.issues)
 ```
 
 `checkVideo()` and `checkAudio()` each accept one file path and return its report
-with `issues`, `errors`, and `status`. Video checks include the file's audio tracks;
+with `issues`, `errors`, and `status`. Each issue's `severity` is `problem` or `concern`
+(described by the exported `severities` object), and `status` is `passed`, `concern`,
+`problem`, or `error` when the file could not be read. Pass `{ deep: true }` to decode
+every frame. Video checks include the file's audio tracks;
 `checkAudio()` expects an audio-only file.
 
 Use `checkGlob()` for files, directories, or glob patterns (or an array of these):
@@ -151,18 +171,22 @@ Browser support is determined at time of each release, and not a live lookup.
 Support information may lag behind browser changes.
 Developers can run `pnpm run update` to refresh the snapshot;
 
-The following checks run where applicable to the file and its streams.
+The following checks run where applicable to the file and its streams. `playcheck rules` lists each rule with its class.
 
-**Container and streams**
+**Problems**
 
 - Presence of audio or video streams, excluding attached cover art (`no-media`).
-- Codec support in each target browser, accounting for alternative tracks of the same type (`codec-support`).
-- Container and codec combinations, using file metadata and headers to identify formats such as MP4, MOV, WebM, and Matroska (`container-support`).
-- MP4 index placement: whether the `moov` index follows media data and may delay startup; fragmented files are excluded from this warning (`mp4-faststart`).
+- Errors FFmpeg reports while reading the file and decoding its first frames, such as H.264 `mmco` or missing reference frames; with `--deep`, while decoding every frame (`decode-error`).
+- Codec support in each target browser, accounting for alternative tracks of the same type; a problem when every track of a type is unsupported in a target browser, otherwise a concern (`codec-support`).
 - Truncated or invalid top-level MP4 box sizes (`mp4-structure-invalid`).
+
+**Concerns: container and streams**
+
+- Container and codec combinations, using file metadata and headers to identify formats such as MP4, MOV, WebM, and Matroska (`container-support`).
+- MP4 index placement: whether the `moov` index follows media data and may delay startup; fragmented files are excluded (`mp4-faststart`).
 - MP4 inspection reaching its box limit, leaving index placement unknown (`mp4-structure-limited`).
 
-**Video**
+**Concerns: video**
 
 - HEVC in MP4 using the `hev1` sample-entry tag, which may need additional playback verification (`hevc-sample-entry`).
 - H.264 pixel formats outside 8-bit 4:2:0 (`h264-pixel-format`).
@@ -170,7 +194,7 @@ The following checks run where applicable to the file and its streams.
 - HDR transfer metadata indicating PQ or HLG (`hdr-color`).
 - Interlaced video, which may display combing artifacts (`interlaced-video`).
 
-**Audio, including audio tracks in video files**
+**Concerns: audio, including audio tracks in video files**
 
 - AAC profiles other than LC, or an unknown AAC profile (`aac-profile`).
 - Audio codecs outside the common AAC, MP3, Opus, Vorbis, FLAC, and 8-bit unsigned / 16-bit little-endian PCM set (`unusual-audio`).

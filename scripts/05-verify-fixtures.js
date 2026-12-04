@@ -44,8 +44,13 @@ assert.ok(analyze(metadata, { compatibility, ...options }).issues.some((item) =>
 metadata.streams[0].profile = 'LC'
 assert.ok(!analyze(metadata, { compatibility, ...options }).issues.some((item) => item.rule === 'aac-profile'))
 checked.add('aac-profile')
-assert.ok(analyze({ streams: [] }, { compatibility, ...options }).issues.some((item) => item.severity === 'error' && item.rule === 'no-media'))
+assert.ok(analyze({ streams: [] }, { compatibility, ...options }).issues.some((item) => item.severity === 'problem' && item.rule === 'no-media'))
 assert.ok(!analyze(metadata, { compatibility, ...options }).issues.some((item) => item.rule === 'no-media'))
 checked.add('no-media')
+// FFmpeg's error output varies by build; model a decoder error explicitly.
+const corrupt = { format: { format_name: 'mpegts' }, streams: [{ index: 0, codec_type: 'video', codec_name: 'h264', pix_fmt: 'yuv420p' }], diagnostics: [{ source: 'h264', message: 'mmco: unref short failure', count: 1 }] }
+assert.ok(analyze(corrupt, { compatibility, ...options }).issues.some((item) => item.severity === 'problem' && item.rule === 'decode-error'))
+assert.ok(!analyze({ ...corrupt, diagnostics: [] }, { compatibility, ...options }).issues.some((item) => item.rule === 'decode-error'))
+checked.add('decode-error')
 assert.deepEqual([...checked].sort(), listRules().map((rule) => rule.id).sort())
-console.log(JSON.stringify({ status: 'passed', rules: checked.size, mediaFiles: results.size, metadataOnly: ['aac-profile', 'no-media'], fixes: 'All suggestions in media expectations verified' }, null, 2))
+console.log(JSON.stringify({ status: 'passed', rules: checked.size, mediaFiles: results.size, metadataOnly: ['aac-profile', 'no-media', 'decode-error'], fixes: 'All suggestions in media expectations verified' }, null, 2))

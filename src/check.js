@@ -1,6 +1,6 @@
 import { stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import probe from './probe.js'
+import probe, { decode } from './probe.js'
 import inspectEbml from './inspect/ebml.js'
 import inspectMp4 from './inspect/mp4.js'
 import analyze from './analyze.js'
@@ -16,10 +16,12 @@ const configure = async (options) => {
     throw new Error('browsers must be a nonempty array of known browser names')
   }
   const details = {
-    schemaVersion: 1,
+    schemaVersion: 2,
     targetOs: options.os || null,
     compatibility: { generatedAt: compatibility.generatedAt, upstreamUpdatedAt: compatibility.upstreamUpdatedAt, source: compatibility.source, sha256: compatibility.sha256, browsers: Object.fromEntries(browsers.map((browser) => [browser, compatibility.browsers[browser]])), overrides: options.overrides || null },
-    coverage: { mode: 'metadata-and-container-headers', limitations: ['No full decode or corruption scan', 'Container/profile combinations are not comprehensively verified', 'No server, device, or actual-browser playback test'] }
+    coverage: options.deep
+      ? { mode: 'metadata-headers-and-full-decode', limitations: ['FFmpeg decoding errors may not match browser decoder behavior', 'Container/profile combinations are not comprehensively verified', 'No server, device, or actual-browser playback test'] }
+      : { mode: 'metadata-and-container-headers', limitations: ['Only the first frames FFprobe reads are decoded; use deep for a full corruption scan', 'Container/profile combinations are not comprehensively verified', 'No server, device, or actual-browser playback test'] }
   }
   return { compatibility, browsers, details }
 }
@@ -30,6 +32,12 @@ const checkFile = async (input, kind, options, config) => {
   try {
     if (!(await stat(file)).isFile()) { throw new Error('Expected one file; use checkGlob() for directories or patterns') }
     const metadata = await probe(file, options)
+    if (options.deep) {
+      // Probe errors usually recur during decoding; keep each distinct message once.
+      const seen = new Set(metadata.diagnostics.map((item) => `${item.source}\u0000${item.message}`))
+      const decoded = (await decode(file, options)).filter((item) => !seen.has(`${item.source}\u0000${item.message}`))
+      metadata.diagnostics = [...metadata.diagnostics, ...decoded]
+    }
     let structure
     if (metadata.format?.format_name?.split(',').includes('mov')) { structure = await inspectMp4(file) }
     if (metadata.format?.format_name?.includes('matroska')) { structure = await inspectEbml(file) }

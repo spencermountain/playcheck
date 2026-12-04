@@ -1,6 +1,6 @@
 import inputs from './inputs.js'
 import { configure, checkFile } from './check.js'
-import { summarize } from './_lib.js'
+import { severities, summarize } from './_lib.js'
 import { ensureProbe } from './probe.js'
 import { listRules } from './checks/index.js'
 import loadCompatibility from './compat/index.js'
@@ -44,4 +44,4 @@ const checkGlob = async (input, options = {}) => {
   return { files }
 }
 
-export { checkAudio, checkVideo, checkGlob, listRules, loadCompatibility }
+export { checkAudio, checkVideo, checkGlob, listRules, loadCompatibility, severities }

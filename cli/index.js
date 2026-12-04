@@ -7,8 +7,8 @@ import { reporter, usage, help } from './format.js'
 const main = async () => {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     version: { type: 'boolean' }, json: { type: 'boolean' }, audio: { type: 'boolean' }, video: { type: 'boolean' },
-    help: { type: 'boolean', short: 'h' }, quiet: { type: 'boolean', short: 'q' }, overrides: { type: 'string' },
-    os: { type: 'string' }, browsers: { type: 'string' }, browser: { type: 'string' }, concurrency: { type: 'string', default: '4' }, ffprobe: { type: 'string' }, 'fail-on': { type: 'string', default: 'error' }
+    help: { type: 'boolean', short: 'h' }, quiet: { type: 'boolean', short: 'q' }, verbose: { type: 'boolean', short: 'v' }, deep: { type: 'boolean' }, overrides: { type: 'string' },
+    os: { type: 'string' }, browsers: { type: 'string' }, browser: { type: 'string' }, concurrency: { type: 'string', default: '4' }, ffprobe: { type: 'string' }, 'fail-on': { type: 'string', default: 'problem' }
   } })
   const color = Boolean(process.stdout.isTTY) && !('NO_COLOR' in process.env)
   if (values.version) {
@@ -34,7 +34,9 @@ const main = async () => {
   }
   if (!positionals.length) { throw new Error('Provide a file, directory, or glob. Use --help for usage.') }
   if (values.audio && values.video) { throw new Error('Choose either --audio or --video') }
-  if (!['error', 'warning'].includes(values['fail-on'])) { throw new Error('--fail-on must be error or warning') }
+  // error and warning are the pre-0.2 names, kept as aliases.
+  const failOn = { error: 'problem', warning: 'concern' }[values['fail-on']] || values['fail-on']
+  if (!['problem', 'concern'].includes(failOn)) { throw new Error('--fail-on must be problem or concern') }
   let kind = 'all'
   if (values.audio) { kind = 'audio' }
   if (values.video) { kind = 'video' }
@@ -42,13 +44,13 @@ const main = async () => {
   if (!Number.isInteger(concurrency) || concurrency < 1) { throw new Error('--concurrency must be a positive integer') }
   // --browser is an alias; both flags may be given and are merged.
   const browsers = [values.browsers, values.browser].filter(Boolean).join(',').split(',').filter(Boolean)
-  const options = { kind, concurrency, os: values.os, overrides: values.overrides, browsers: browsers.length ? browsers : undefined, ffprobePath: values.ffprobe }
+  const options = { kind, concurrency, os: values.os, overrides: values.overrides, browsers: browsers.length ? browsers : undefined, ffprobePath: values.ffprobe, deep: values.deep }
   let report
   if (values.json) {
     report = await checkGlob(positionals, options)
     console.log(JSON.stringify(report, null, 2))
   } else {
-    const progress = reporter(process.stdout, { color, quiet: values.quiet })
+    const progress = reporter(process.stdout, { color, quiet: values.quiet, verbose: values.verbose })
     // Restore the cursor if interrupted mid-spinner.
     process.once('SIGINT', () => { progress.done(); process.exit(130) })
     try {
@@ -60,7 +62,7 @@ const main = async () => {
     progress.done(report.files)
   }
   if (report.files.some((file) => file.errors.length)) { process.exitCode = 2 }
-  else if (report.files.some((file) => file.issues.some((issue) => issue.severity === 'error' || (values['fail-on'] === 'warning' && issue.severity === 'warning')))) { process.exitCode = 1 }
+  else if (report.files.some((file) => file.issues.some((issue) => issue.severity === 'problem' || (failOn === 'concern' && issue.severity === 'concern')))) { process.exitCode = 1 }
 }
 
 try { await main() } catch (error) {
