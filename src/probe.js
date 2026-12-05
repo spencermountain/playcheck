@@ -15,13 +15,21 @@ const ffmpegPath = (options) => {
 // is an error, and these still appear when the tool exits 0. Repeats are counted, not listed.
 const parseDiagnostics = (stderr) => {
   const found = new Map()
+  let previous
   String(stderr).split(/\r?\n/).map((line) => line.trim()).filter(Boolean).forEach((line) => {
     const match = line.match(/^\[([^\s@\]]+)[^\]]*@ 0x[0-9a-f]+\]\s*(.*)$/i)
     const source = match ? match[1] : null
     const message = (match ? match[2] : line).trim()
     if (!message) { return }
+    // FFmpeg collapses repeats as "Last message repeated N times"; add them to the line before.
+    const repeated = !match && message.match(/^Last message repeated (\d+) times?$/)
+    if (repeated) {
+      if (previous) { previous.count += Number(repeated[1]) }
+      return
+    }
     const key = `${source}\u0000${message}`
     if (found.has(key)) { found.get(key).count += 1 } else { found.set(key, { source, message, count: 1 }) }
+    previous = found.get(key)
   })
   return [...found.values()]
 }

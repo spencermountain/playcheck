@@ -4,11 +4,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
-import { checkGlob, loadCompatibility, listRules } from '../src/index.js'
-import analyze from '../src/analyze.js'
-import expectations from '../tests/fixtures/expectations.json' with { type: 'json' }
+import { checkGlob, loadCompatibility, listRules } from '../../src/index.js'
+import analyze from '../../src/analyze.js'
+import expectations from '../../tests/fixtures/expectations.json' with { type: 'json' }
 
-const directory = fileURLToPath(new URL('../tests/fixtures/', import.meta.url))
+const directory = fileURLToPath(new URL('../../tests/fixtures/', import.meta.url))
 const output = await mkdtemp(join(tmpdir(), 'playcheck-fixes-'))
 // Safari is included so Safari-only rules (hevc-sample-entry) are exercised.
 const options = { browsers: ['chrome', 'safari'] }

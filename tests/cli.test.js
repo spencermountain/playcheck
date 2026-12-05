@@ -1,7 +1,7 @@
 import test from 'tape'
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { fileBlock, summary } from '../cli/format.js'
+import { fileBlock, summary, reporter } from '../cli/format.js'
 import analyze from '../src/analyze.js'
 import { parseDiagnostics } from '../src/probe.js'
 
@@ -34,6 +34,30 @@ test('problems are listed one line each, inside the given width, without concern
   t.end()
 })
 
+test('by default only files with problems or read errors are printed', (t) => {
+  const files = [
+    { file: '/media/ok.mp4', status: 'passed', issues: [], errors: [] },
+    { file: '/media/meh.mp4', status: 'concern', errors: [], issues: [issue('concern', 'mp4-faststart', 'late index')] },
+    { file: '/media/bad.mp4', status: 'problem', errors: [], issues: [issue('problem', 'decode-error', 'h264: broken')] },
+    { file: '/media/gone.mp4', status: 'error', issues: [], errors: [{ message: 'moov atom not found' }] }
+  ]
+  const print = (options) => {
+    let out = ''
+    const progress = reporter({ write: (text) => { out += text } }, options)
+    progress.start(files.map((file) => file.file))
+    files.forEach(progress.result)
+    progress.done(files)
+    return out
+  }
+  const quiet = print({})
+  t.notOk(quiet.includes('ok.mp4') || quiet.includes('meh.mp4'))
+  t.ok(quiet.includes('✖ bad.mp4') && quiet.includes('⊘ gone.mp4'))
+  t.ok(quiet.includes('· 4 files') && quiet.includes('--verbose'))
+  const verbose = print({ verbose: true })
+  t.ok(['✔ ok.mp4', '⚠ meh.mp4', 'mp4-faststart', '✖ bad.mp4'].every((text) => verbose.includes(text)))
+  t.end()
+})
+
 test('summary counts each file status', (t) => {
   const files = ['passed', 'passed', 'concern', 'error'].map((status) => ({ status }))
   t.equal(summary(files), '✔ 2 passed   ⚠ 1 concern   ✖ 0 problems   ⊘ 1 unreadable   · 4 files')
@@ -51,6 +75,20 @@ test('FFmpeg error lines are grouped and become a decode-error problem', (t) => 
   t.end()
 })
 
+test('demuxer metadata warnings are not decode errors', (t) => {
+  const stderr = '[mov,mp4,m4a,3gp,3g2,mj2 @ 0x7f8b1c004a00] Referenced QT chapter track not found\n'
+  const metadata = { streams: [{ index: 0, codec_type: 'video', codec_name: 'h264', pix_fmt: 'yuv420p' }], format: { format_name: 'mov,mp4,m4a,3gp,3g2,mj2' }, diagnostics: parseDiagnostics(stderr) }
+  const rules = analyze(metadata, { compatibility: { features: {} }, browsers: ['chrome'] }).issues.map((item) => item.rule)
+  t.notOk(rules.includes('decode-error'))
+  t.end()
+})
+
+test('"Last message repeated" adds to the line before', (t) => {
+  const stderr = '[h264 @ 0x1] decode_slice_header error\n    Last message repeated 2 times\n[h264 @ 0x1] no frame!\n'
+  t.deepEqual(parseDiagnostics(stderr), [{ source: 'h264', message: 'decode_slice_header error', count: 3 }, { source: 'h264', message: 'no frame!', count: 1 }])
+  t.end()
+})
+
 test('Apple-only HEVC advice needs a Safari target', (t) => {
   const metadata = { streams: [{ index: 0, codec_type: 'video', codec_name: 'hevc', codec_tag_string: 'hev1' }], format: { format_name: 'mov,mp4,m4a,3gp,3g2,mj2', tags: { major_brand: 'isom' } } }
   const rules = (browsers) => analyze(metadata, { compatibility: { features: {} }, browsers }).issues.map((item) => item.rule)
@@ -62,7 +100,7 @@ test('Apple-only HEVC advice needs a Safari target', (t) => {
 test('--help lists the options', async (t) => {
   const { code, stdout } = await run(['--help'])
   t.equal(code, 0)
-  t.ok(['--concurrency', '--quiet', '--verbose', '--deep', '--browser', 'firefox'].every((text) => stdout.includes(text)))
+  t.ok(['--concurrency', '--verbose', '--deep', '--browser', 'firefox'].every((text) => stdout.includes(text)))
 })
 
 test('invalid usage exits 2', async (t) => {

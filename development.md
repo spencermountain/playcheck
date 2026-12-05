@@ -38,6 +38,25 @@ Tiny half-second media files in `tests/fixtures/`, one pair per rule. These are 
 - `pnpm verify:fixtures` - checks every rule against `tests/fixtures/expectations.json`: the `fail` file must trigger the rule, the `pass` file must not, and any suggested ffmpeg fix must actually clear the issue. Fails if a rule has no expectation.
 - `pnpm browser` - serves the fixtures at http://127.0.0.1:4179 (change with `PORT`). Open it in any browser and click _Run playback checks_: it tries to load, play and seek each fixture (muted), then saves the report to `tests/browser-results/<timestamp>.json`.
 
+## Where the scripts live
+
+```
+scripts/
+  update.js        pnpm run update
+  files/           manual samples (tests/samples/)
+    generate.js    pnpm files:generate
+    test.js        pnpm files:test
+    samples.js     sample definitions, shared by both
+    page/          the page test.js serves
+  fixtures/        automated fixtures (tests/fixtures/)
+    generate.js    pnpm fixtures
+    verify.js      pnpm verify:fixtures
+    browser.js     pnpm browser
+    cases.js       fixture definitions, shared by generate.js and browser.js
+    structure.js   hand-built MP4 structure fixtures, used by generate.js
+    page/          the page browser.js serves
+```
+
 ## Releasing
 
 `pnpm publish` runs `prepublishOnly` first: `pnpm lint && pnpm test && pnpm run verify:fixtures`.

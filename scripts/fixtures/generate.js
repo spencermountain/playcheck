@@ -3,8 +3,8 @@ import { resolve } from 'node:path'
 import { spawnSync } from 'node:child_process'
 
 const directory = resolve('tests/fixtures')
-import cases from './fixtures.js'
-import generateStructure from './fixtures-structure.js'
+import cases from './cases.js'
+import generateStructure from './structure.js'
 
 await mkdir(directory, { recursive: true })
 const results = []

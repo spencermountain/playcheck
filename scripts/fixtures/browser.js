@@ -3,11 +3,11 @@ import { createServer } from 'node:http'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { platform, release, arch } from 'node:os'
-import cases from './fixtures.js'
+import cases from './cases.js'
 
 const port = Number(process.env.PORT || 4179)
 const origin = `http://127.0.0.1:${port}`
-const directory = new URL('../tests/browser-results/', import.meta.url)
+const directory = new URL('../../tests/browser-results/', import.meta.url)
 const files = new Set(cases.map((item) => item.name))
 const types = { '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.webm': 'video/webm', '.mkv': 'video/x-matroska', '.wav': 'audio/wav', '.ogg': 'audio/ogg' }
 await mkdir(directory, { recursive: true })
@@ -22,7 +22,7 @@ const respond = async (request, response) => {
     const report = JSON.parse(text)
     if (typeof report.userAgent !== 'string' || !Array.isArray(report.results) || report.results.some((item) => !files.has(item.file))) { response.writeHead(400).end(); return }
     for (const result of report.results) {
-      const data = await readFile(new URL(`../tests/fixtures/${result.file}`, import.meta.url))
+      const data = await readFile(new URL(`../../tests/fixtures/${result.file}`, import.meta.url))
       result.sha256 = createHash('sha256').update(data).digest('hex')
     }
     report.host = { platform: platform(), release: release(), arch: arch() }
@@ -39,11 +39,11 @@ const respond = async (request, response) => {
   let type
   if (request.url === '/' || request.url === '/client.js') {
     const name = request.url === '/' ? 'index.html' : 'client.js'
-    data = await readFile(new URL(`./browser/${name}`, import.meta.url))
+    data = await readFile(new URL(`./page/${name}`, import.meta.url))
     type = name.endsWith('.js') ? 'text/javascript' : 'text/html'
   } else if (request.url.startsWith('/media/') && files.has(request.url.slice(7))) {
     const file = request.url.slice(7)
-    data = await readFile(new URL(`../tests/fixtures/${file}`, import.meta.url))
+    data = await readFile(new URL(`../../tests/fixtures/${file}`, import.meta.url))
     type = types[extname(file)]
   } else { response.writeHead(404).end(); return }
   response.setHeader('Content-Type', type)

@@ -7,6 +7,7 @@ import { reporter, usage, help } from './format.js'
 const main = async () => {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     version: { type: 'boolean' }, json: { type: 'boolean' }, audio: { type: 'boolean' }, video: { type: 'boolean' },
+    // --quiet is now the default; still accepted so older scripts keep working.
     help: { type: 'boolean', short: 'h' }, quiet: { type: 'boolean', short: 'q' }, verbose: { type: 'boolean', short: 'v' }, deep: { type: 'boolean' }, overrides: { type: 'string' },
     os: { type: 'string' }, browsers: { type: 'string' }, browser: { type: 'string' }, concurrency: { type: 'string', default: '4' }, ffprobe: { type: 'string' }, 'fail-on': { type: 'string', default: 'problem' }
   } })
@@ -50,7 +51,7 @@ const main = async () => {
     report = await checkGlob(positionals, options)
     console.log(JSON.stringify(report, null, 2))
   } else {
-    const progress = reporter(process.stdout, { color, quiet: values.quiet, verbose: values.verbose })
+    const progress = reporter(process.stdout, { color, verbose: values.verbose })
     // Restore the cursor if interrupted mid-spinner.
     process.once('SIGINT', () => { progress.done(); process.exit(130) })
     try {

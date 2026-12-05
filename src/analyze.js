@@ -42,7 +42,11 @@ const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}
     }
   }
   if (!streams.length) { add('no-media', 'problem', 'No playable audio or video streams.') }
-  const diagnostics = metadata.diagnostics || []
+  // Lines logged by the demuxer (named like the format, e.g. "mov,mp4,m4a,3gp,3g2,mj2") are
+  // about container metadata, such as a missing QuickTime chapter track, not decoding.
+  // Damaged containers are caught by the structure checks or fail to probe at all.
+  const demuxer = metadata.format?.format_name
+  const diagnostics = (metadata.diagnostics || []).filter((item) => item.source !== demuxer)
   if (diagnostics.length) {
     const total = diagnostics.reduce((sum, item) => sum + item.count, 0)
     const first = diagnostics[0]

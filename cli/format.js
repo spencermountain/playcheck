@@ -57,8 +57,8 @@ const summary = (files, { color = false } = {}) => {
 const format = (report, options) => [...report.files.map((file) => fileBlock(file, options)), '', summary(report.files, options)].join('\n')
 
 // Prints files in order as they finish; the spinner (TTY only) names the file being waited on.
-// quiet prints only files with problems or read errors.
-const reporter = (stream, { color = false, quiet = false, verbose = false } = {}) => {
+// Only files with problems or read errors are printed, unless verbose.
+const reporter = (stream, { color = false, verbose = false } = {}) => {
   const paint = painter(color)
   const live = Boolean(stream.isTTY)
   const options = () => ({ color, verbose, width: stream.columns || 100 })
@@ -88,7 +88,7 @@ const reporter = (stream, { color = false, quiet = false, verbose = false } = {}
     // A null result means the file was filtered out, so nothing is printed for it.
     result: (file) => {
       clear()
-      if (file && !(quiet && ['passed', 'concern'].includes(file.status))) { stream.write(`${fileBlock(file, options())}\n`) }
+      if (file && (verbose || ['problem', 'error'].includes(file.status))) { stream.write(`${fileBlock(file, options())}\n`) }
       if (!timer) { return }
       index += 1
       if (index < pending.length) { draw() } else { stop() }
@@ -115,8 +115,7 @@ const usage = (browsers) => ({
     ['--os <name>', 'operating system to target'],
     ['--deep', 'decode every frame to find corruption (slow)'],
     ['--fail-on <level>', 'exit 1 on any problem (default) or concern'],
-    ['-v, --verbose', 'also list concerns beneath each file'],
-    ['-q, --quiet', 'only show files with problems'],
+    ['-v, --verbose', 'also list passing files, and concerns beneath each file'],
     ['--concurrency <n>', 'files to check at once (default 4)'],
     ['--overrides <file>', 'JSON file of support overrides'],
     ['--ffprobe <path>', 'path to the ffprobe binary'],
