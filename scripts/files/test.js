@@ -1,38 +1,52 @@
 // Entry point: manual playback check. Opens every sample in a real browser and records your answers.
 // usage:
-//   pnpm run files:test firefox     (or safari, chrome; opens the browser on macOS)
-//   pnpm run files:test --summary   (latest answers per browser; * marks answers that disagree with `expect`)
-// Answers use playcheck's classes, so they compare directly with `expect`:
-//   y = ok       picture and sound played normally
-//   c = concern  played, but with minor glitches (a stutter, brief freeze, slow start)
-//   n = problem  video or audio did not work, or the file did not play
-// Answers are saved after each sample to tests/playback-results/<browser>-<date>.json.
+//   pnpm run files:test firefox          (or safari, chrome; opens the browser on macOS)
+//   pnpm run files:test ios-safari --lan (any name; serves on your network so a phone can open it)
+//   pnpm run files:test --summary        (latest answers per browser; * marks answers that disagree with `expect`)
+// Every video sample has a moving picture and a beeping tone (audio samples: just the tone):
+//   y = ok       you saw the picture move AND heard the tone
+//   n = problem  no picture, no sound, or it did not play at all
+// Samples are ordered so the ones expected to play come first: this browser's previous answers
+// if there are any, otherwise playcheck's `expect` (ok and concern before problem).
+// Answers save as you go to results/<browser>-latest.json. When a new run saves its first
+// answer, the old latest file moves to results/previous/<browser>-<time>.json.
+// When every sample is answered (or on Ctrl+C), it prints where playcheck's own verdict for
+// that browser disagrees with what you saw, and which answers changed since the last run.
 import { createHash } from 'node:crypto'
 import { createServer } from 'node:http'
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, readdir, rename } from 'node:fs/promises'
 import { extname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { spawn } from 'node:child_process'
-import { platform, release, arch } from 'node:os'
-import samples from './samples.js'
+import { platform, release, arch, networkInterfaces } from 'node:os'
+import samples, { ffmpeg, ffprobe } from './samples.js'
+import { checkGlob } from '../../src/index.js'
+import { writeGrid } from './grid.js'
 
-const results = new URL('../../tests/playback-results/', import.meta.url)
+const results = new URL('../../results/', import.meta.url)
+const previous = new URL('previous/', results)
 const media = new URL('../../tests/samples/', import.meta.url)
 const apps = { safari: 'Safari', chrome: 'Google Chrome', firefox: 'Firefox' }
-const answers = { y: 'ok', c: 'concern', n: 'problem' }
-// Results saved before the answers matched playcheck's classes ('partial' stays as-is: it mixed glitches with no sound).
-const legacy = { played: 'ok', failed: 'problem' }
+const answers = ['ok', 'problem']
+// Older results used other words; 'concern' and 'played' both mean it played.
+const legacy = { played: 'ok', concern: 'ok', failed: 'problem' }
+const plays = (value) => (legacy[value] || value) !== 'problem'
 
-// A concern sample should still play, so 'ok' or 'concern' both agree with it.
-const matches = (answer, expect) => answer === expect || (expect === 'concern' && answer === 'ok')
+// Browser names you can pass, mapped to playcheck's compatibility targets.
+const targets = { chrome: 'chrome', firefox: 'firefox', safari: 'safari', edge: 'edge', 'ios-safari': 'ios_saf', ios: 'ios_saf', 'android-chrome': 'and_chr', android: 'and_chr', 'android-firefox': 'and_ff' }
+
+const latestFile = (browser) => new URL(`${browser}-latest.json`, results)
+const readReport = (url) => readFile(url, 'utf8').then(JSON.parse, (error) => { if (error.code !== 'ENOENT') { throw error } })
+
+// Whether an answer agrees with playcheck's guess: ok and concern samples should play, problem ones should not.
+const matches = (answer, expect) => plays(answer) === (expect !== 'problem')
 
 const summary = async () => {
-  const files = (await readdir(results).catch(() => [])).filter((file) => file.endsWith('.json')).sort()
-  // Later files win, so each browser shows its most recent answer.
+  const files = (await readdir(results).catch(() => [])).filter((file) => file.endsWith('-latest.json')).sort()
   const latest = {}
   for (const file of files) {
-    const report = JSON.parse(await readFile(new URL(file, results), 'utf8'))
-    latest[report.browser] ||= {}
-    report.results.forEach((result) => { latest[report.browser][result.file] = legacy[result.answer] || result.answer })
+    const report = await readReport(new URL(file, results))
+    latest[report.browser] = Object.fromEntries(report.results.map((result) => [result.file, legacy[result.answer] || result.answer]))
   }
   const browsers = Object.keys(latest).sort()
   if (!browsers.length) { console.log('No playback results yet.'); return }
@@ -46,12 +60,46 @@ const summary = async () => {
   })
 }
 
-const serve = async (browser) => {
+// What playcheck itself (with --deep) says about each sample for this browser.
+const verdicts = async (browser) => {
+  const target = targets[browser]
+  const { files } = await checkGlob(fileURLToPath(media), { browsers: target ? [target] : undefined, deep: true, ffprobePath: ffprobe, ffmpegPath: ffmpeg })
+  return Object.fromEntries(files.map((file) => {
+    const rules = file.issues.map((issue) => issue.rule).concat(file.errors.length ? ['unreadable'] : [])
+    return [file.file.split(/[\\/]/).pop(), { status: file.status, plays: ['passed', 'concern'].includes(file.status), rules: [...new Set(rules)] }]
+  }))
+}
+
+const describe = (verdict) => `${verdict.status}${verdict.rules.length ? ` (${verdict.rules.join(', ')})` : ''}`
+const seen = (answer) => (plays(answer) ? 'played' : 'did not play')
+
+// Where your answers disagree with playcheck's rules, and what changed since the last run.
+const compare = (browser, report, checked, before) => {
+  const width = Math.max(...report.results.map((result) => result.file.length))
+  const wrong = report.results.filter((result) => checked[result.file] && checked[result.file].plays !== plays(result.answer))
+  console.log(`\nPlaycheck's rules vs what you saw in ${browser}${targets[browser] ? '' : ' (not a known target, so all browsers were checked)'}:`)
+  wrong.forEach((result) => {
+    const verdict = checked[result.file]
+    const change = verdict.plays ? 'should be a problem' : 'false alarm, should not be a problem'
+    console.log(`  ${result.file.padEnd(width)}  playcheck: ${describe(verdict)}  you: ${seen(result.answer)}  → ${change}`)
+  })
+  console.log(`  ${report.results.length - wrong.length} of ${report.results.length} answers agree with playcheck.`)
+  console.log('Full grid of every browser: results/grid.html')
+  const earlier = Object.fromEntries((before?.results || []).map((result) => [result.file, result.answer]))
+  const changed = report.results.filter((result) => result.file in earlier && plays(earlier[result.file]) !== plays(result.answer))
+  if (before) {
+    console.log(`Changed since your last ${browser} run (${(before.recordedAt || '').slice(0, 10)}):`)
+    changed.forEach((result) => console.log(`  ${result.file.padEnd(width)}  ${seen(earlier[result.file])} → ${seen(result.answer)}`))
+    if (!changed.length) { console.log('  nothing') }
+  }
+}
+
+const lanAddress = () => Object.values(networkInterfaces()).flat().find((item) => item && item.family === 'IPv4' && !item.internal)?.address
+
+const serve = async (browser, { lan }) => {
   const port = Number(process.env.PORT || 4180)
-  const origin = `http://127.0.0.1:${port}`
-  const date = new Date().toISOString().slice(0, 10)
-  const output = new URL(`${browser}-${date}.json`, results)
-  const types = { '.mp4': 'video/mp4', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.webm': 'video/webm', '.mkv': 'video/x-matroska', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.avi': 'video/x-msvideo' }
+  const host = lan ? '0.0.0.0' : '127.0.0.1'
+  const types = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.mkv': 'video/x-matroska', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.avi': 'video/x-msvideo', '.ogv': 'video/ogg', '.flv': 'video/x-flv', '.wmv': 'video/x-ms-wmv', '.mpg': 'video/mpeg', '.3gp': 'video/3gpp', '.rm': 'application/vnd.rn-realmedia', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.flac': 'audio/flac', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.spx': 'audio/ogg', '.aac': 'audio/aac', '.aiff': 'audio/aiff', '.caf': 'audio/x-caf', '.wma': 'audio/x-ms-wma', '.ac3': 'audio/ac3', '.mp2': 'audio/mpeg', '.amr': 'audio/amr', '.wv': 'audio/wavpack', '.tta': 'audio/x-tta', '.ra': 'audio/x-pn-realaudio' }
   // Samples that generate.js could not build (e.g. no AV1 encoder in this FFmpeg) are skipped, not fatal.
   const hashes = {}
   const missing = []
@@ -59,31 +107,61 @@ const serve = async (browser) => {
     const data = await readFile(new URL(name, media)).catch((error) => { if (error.code !== 'ENOENT') { throw error } })
     if (data) { hashes[name] = createHash('sha256').update(data).digest('hex') } else { missing.push(name) }
   }
-  const available = samples.filter((sample) => hashes[sample.name])
-  if (!available.length) { throw new Error('No samples found. Run: pnpm run files:generate') }
+  if (!Object.keys(hashes).length) { throw new Error('No samples found. Run: pnpm run files:generate') }
   if (missing.length) { console.warn(`Skipping ${missing.length} sample(s) not built: ${missing.join(', ')}\nRun pnpm run files:generate to see why (its output lists an error per sample).`) }
-  const names = new Set(available.map((sample) => sample.name))
-  await mkdir(results, { recursive: true })
-  const report = { browser, userAgent: null, recordedAt: new Date().toISOString(), host: { platform: platform(), release: release(), arch: arch() }, answers: { ok: 'picture and sound played normally', concern: 'played, with minor glitches (stutter, brief freeze, slow start)', problem: 'video or audio did not work, or did not play' }, results: [] }
+
+  // Expected-to-play first, so answers run y, y, y … n, n, n. Ties keep the list order.
+  const output = latestFile(browser)
+  const before = await readReport(output)
+  const answered = Object.fromEntries((before?.results || []).map((result) => [result.file, result.answer]))
+  const willPlay = (sample) => (sample.name in answered ? plays(answered[sample.name]) : sample.expect !== 'problem')
+  const available = samples.filter((sample) => hashes[sample.name])
+  const ordered = [...available.filter(willPlay), ...available.filter((sample) => !willPlay(sample))]
+  const names = new Set(ordered.map((sample) => sample.name))
+  console.log('Running playcheck --deep on the samples, to compare with your answers…')
+  const checked = await verdicts(browser)
+
+  const report = { browser, userAgent: null, recordedAt: new Date().toISOString(), host: { platform: platform(), release: release(), arch: arch() }, answers: { ok: 'picture moved and the tone was heard', problem: 'no picture, no sound, or did not play' }, results: [] }
+  let archived = !before
+  let reported = false
+  process.once('SIGINT', () => {
+    if (report.results.length && !reported) { compare(browser, report, checked, before) }
+    process.exit(0)
+  })
+  const save = async () => {
+    if (!archived) {
+      await mkdir(previous, { recursive: true })
+      const stamp = (before.recordedAt || new Date().toISOString()).slice(0, 16).replace(/:/g, '')
+      await rename(output, new URL(`${browser}-${stamp}.json`, previous))
+      archived = true
+    }
+    await mkdir(results, { recursive: true })
+    report.results.sort((a, b) => [...names].indexOf(a.file) - [...names].indexOf(b.file))
+    await writeFile(output, JSON.stringify(report, null, 2) + '\n')
+    await writeGrid().catch((error) => console.error(`Could not update results/grid.html: ${error.message}`))
+  }
 
   const respond = async (request, response) => {
-    const url = new URL(request.url, origin)
+    const url = new URL(request.url, `http://${request.headers.host}`)
     if (url.pathname === '/answer' && request.method === 'POST') {
-      if (request.headers.origin !== origin) { response.writeHead(403).end(); return }
+      if (request.headers.origin !== `http://${request.headers.host}`) { response.writeHead(403).end(); return }
       let text = ''
       for await (const chunk of request) {
         text += chunk
         if (text.length > 20000) { response.writeHead(413).end(); return }
       }
       const { file, answer, auto, userAgent } = JSON.parse(text)
-      if (!names.has(file) || !Object.values(answers).includes(answer)) { response.writeHead(400).end(); return }
+      if (!names.has(file) || !answers.includes(answer)) { response.writeHead(400).end(); return }
       report.userAgent = String(userAgent).slice(0, 500)
       const sample = samples.find((item) => item.name === file)
       report.results = report.results.filter((item) => item.file !== file)
-      report.results.push({ file, expect: sample.expect, answer, sha256: hashes[file], auto })
-      report.results.sort((a, b) => [...names].indexOf(a.file) - [...names].indexOf(b.file))
-      await writeFile(output, JSON.stringify(report, null, 2) + '\n')
+      report.results.push({ file, expect: sample.expect, answer, sha256: hashes[file], playcheck: checked[file], auto })
+      await save()
       console.log(`${answer.padEnd(8)} ${file}`)
+      if (report.results.length === names.size && !reported) {
+        reported = true
+        compare(browser, report, checked, before)
+      }
       response.writeHead(204).end()
       return
     }
@@ -92,7 +170,7 @@ const serve = async (browser) => {
     let type
     if (url.pathname === '/samples') {
       type = 'application/json'
-      data = Buffer.from(JSON.stringify(available.map(({ name, about }) => ({ name, about }))))
+      data = Buffer.from(JSON.stringify({ browser, samples: ordered.map(({ name, about, expect, audio }) => ({ name, about, expect, audio: Boolean(audio), sha256: hashes[name] })) }))
     } else if (url.pathname === '/' || url.pathname === '/client.js') {
       const name = url.pathname === '/' ? 'index.html' : 'client.js'
       data = await readFile(new URL(`./page/${name}`, import.meta.url))
@@ -100,7 +178,7 @@ const serve = async (browser) => {
     } else if (url.pathname.startsWith('/media/') && names.has(url.pathname.slice(7))) {
       const file = url.pathname.slice(7)
       data = await readFile(new URL(file, media))
-      type = types[extname(file)]
+      type = types[extname(file)] || 'application/octet-stream'
     } else { response.writeHead(404).end(); return }
     response.setHeader('Content-Type', type)
     response.setHeader('Accept-Ranges', 'bytes')
@@ -118,23 +196,29 @@ const serve = async (browser) => {
   const server = createServer((request, response) => {
     respond(request, response).catch((error) => { console.error(error.message); response.writeHead(500).end() })
   })
-  server.listen(port, '127.0.0.1', () => {
-    const page = `${origin}/?browser=${browser}`
-    console.log(`Checking ${names.size} samples in ${browser}. Answers save to tests/playback-results/${browser}-${date}.json`)
-    console.log(`Page: ${page}  (Ctrl+C when done)`)
-    if (platform() === 'darwin' && apps[browser]) { spawn('open', ['-a', apps[browser], page], { stdio: 'ignore' }) }
+  server.listen(port, host, () => {
+    const local = `http://127.0.0.1:${port}/?browser=${browser}`
+    console.log(`Checking ${names.size} samples in ${browser}. Answers save to results/${browser}-latest.json`)
+    if (lan) {
+      const address = lanAddress()
+      console.log(`On your phone (same Wi-Fi), open: http://${address || '<this-computer-ip>'}:${port}/?browser=${browser}  (Ctrl+C when done)`)
+    } else {
+      console.log(`Page: ${local}  (Ctrl+C when done)`)
+      if (platform() === 'darwin' && apps[browser]) { spawn('open', ['-a', apps[browser], local], { stdio: 'ignore' }) }
+    }
   })
 }
 
-const [argument] = process.argv.slice(2)
-if (argument === '--summary') {
+const args = process.argv.slice(2)
+const [argument] = args.filter((item) => !item.startsWith('--'))
+if (args.includes('--summary')) {
   await summary()
 } else if (/^[a-z][a-z0-9-]{0,30}$/.test(argument || '')) {
-  try { await serve(argument) } catch (error) {
+  try { await serve(argument, { lan: args.includes('--lan') }) } catch (error) {
     console.error(error.message)
     process.exitCode = 2
   }
 } else {
-  console.error('usage: pnpm run files:test <safari|chrome|firefox> | --summary')
+  console.error('usage: pnpm run files:test <safari|chrome|firefox|any-name> [--lan] | --summary')
   process.exitCode = 1
 }

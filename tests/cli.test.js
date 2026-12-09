@@ -12,13 +12,13 @@ const run = (args) => new Promise((resolve) => {
 const issue = (severity, rule, message) => ({ severity, rule, message })
 
 test('a passing file is one line', (t) => {
-  t.equal(fileBlock({ file: '/media/a.mp4', status: 'passed', issues: [], errors: [] }), '✔ a.mp4')
+  t.equal(fileBlock({ file: '/media/a.mp4', status: 'passed', issues: [], errors: [] }), '✔ /media/a.mp4')
   t.end()
 })
 
 test('a file with only concerns is one line', (t) => {
   const file = { file: '/media/c.mp4', status: 'concern', errors: [], issues: [issue('concern', 'mp4-faststart', 'late index')] }
-  t.equal(fileBlock(file), '⚠ c.mp4')
+  t.equal(fileBlock(file), '⚠ /media/c.mp4')
   t.equal(fileBlock(file, { verbose: true }).split('\n').length, 2)
   t.end()
 })
@@ -27,7 +27,7 @@ test('problems are listed one line each, inside the given width, without concern
   const file = { file: '/media/b.mp4', status: 'problem', errors: [], issues: [issue('concern', 'hidden', 'x'), issue('problem', 'short', 'first\nsecond'), issue('problem', 'longer-rule', 'x'.repeat(200))] }
   const lines = fileBlock(file, { width: 60 }).split('\n')
   t.equal(lines.length, 3)
-  t.equal(lines[0], '✖ b.mp4')
+  t.equal(lines[0], '✖ /media/b.mp4')
   t.ok(lines[1].startsWith('  │ ✖ short') && lines[1].endsWith('first'))
   t.ok(lines[2].startsWith('  ╰ ✖ longer-rule') && lines[2].endsWith('…'))
   t.ok(lines.every((line) => line.length <= 60))
@@ -51,10 +51,10 @@ test('by default only files with problems or read errors are printed', (t) => {
   }
   const quiet = print({})
   t.notOk(quiet.includes('ok.mp4') || quiet.includes('meh.mp4'))
-  t.ok(quiet.includes('✖ bad.mp4') && quiet.includes('⊘ gone.mp4'))
+  t.ok(quiet.includes('✖ /media/bad.mp4') && quiet.includes('⊘ /media/gone.mp4'))
   t.ok(quiet.includes('· 4 files') && quiet.includes('--verbose'))
   const verbose = print({ verbose: true })
-  t.ok(['✔ ok.mp4', '⚠ meh.mp4', 'mp4-faststart', '✖ bad.mp4'].every((text) => verbose.includes(text)))
+  t.ok(['✔ /media/ok.mp4', '⚠ /media/meh.mp4', 'mp4-faststart', '✖ /media/bad.mp4'].every((text) => verbose.includes(text)))
   t.end()
 })
 
@@ -77,6 +77,20 @@ test('FFmpeg error lines are grouped and become a decode-error problem', (t) => 
 
 test('demuxer metadata warnings are not decode errors', (t) => {
   const stderr = '[mov,mp4,m4a,3gp,3g2,mj2 @ 0x7f8b1c004a00] Referenced QT chapter track not found\n'
+  const metadata = { streams: [{ index: 0, codec_type: 'video', codec_name: 'h264', pix_fmt: 'yuv420p' }], format: { format_name: 'mov,mp4,m4a,3gp,3g2,mj2' }, diagnostics: parseDiagnostics(stderr) }
+  const rules = analyze(metadata, { compatibility: { features: {} }, browsers: ['chrome'] }).issues.map((item) => item.rule)
+  t.notOk(rules.includes('decode-error'))
+  t.end()
+})
+
+test('files inside the working directory print with their relative path', (t) => {
+  const file = `${process.cwd()}/media/clips/a.mp4`
+  t.equal(fileBlock({ file, status: 'passed', issues: [], errors: [] }), '✔ media/clips/a.mp4')
+  t.end()
+})
+
+test('recoverable H.264 reference-frame warnings are not decode errors', (t) => {
+  const stderr = '[h264 @ 0x7f9e] number of reference frames (0+5) exceeds max (4; probably corrupt input), discarding one\n'
   const metadata = { streams: [{ index: 0, codec_type: 'video', codec_name: 'h264', pix_fmt: 'yuv420p' }], format: { format_name: 'mov,mp4,m4a,3gp,3g2,mj2' }, diagnostics: parseDiagnostics(stderr) }
   const rules = analyze(metadata, { compatibility: { features: {} }, browsers: ['chrome'] }).issues.map((item) => item.rule)
   t.notOk(rules.includes('decode-error'))

@@ -1,7 +1,7 @@
 // Entry point: generates the manual playback samples in tests/samples/.
 // Existing files are kept; delete one (or the folder) to regenerate it.
 // usage: pnpm run files:generate   (node scripts/files/generate.js)
-import { mkdir, stat, rm } from 'node:fs/promises'
+import { mkdir, stat, rm, readdir } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { join } from 'node:path'
 import samples, { encode } from './samples.js'
@@ -27,4 +27,8 @@ for (const sample of samples) {
   }
 }
 console.log(JSON.stringify(results, null, 2))
+// Files left over from samples that were removed from the list; files:test ignores them.
+const names = new Set(samples.map((sample) => sample.name))
+const unused = (await readdir(directory)).filter((name) => !name.startsWith('.') && !names.has(name))
+if (unused.length) { console.log(`Not in the sample list any more (safe to delete): ${unused.join(', ')}`) }
 if (results.some((result) => result.status === 'error')) { process.exitCode = 2 }

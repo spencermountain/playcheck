@@ -1,9 +1,12 @@
-const answers = { y: 'ok', c: 'concern', n: 'problem' }
+const answers = { y: 'ok', n: 'problem' }
 const $ = (id) => document.getElementById(id)
-const samples = await (await fetch('/samples')).json()
+const { browser, samples } = await (await fetch('/samples')).json()
 let index = -1
 let media
 let auto
+// Every answer is also kept here, so the final page can offer them for copying if saving failed.
+const report = { browser, userAgent: navigator.userAgent, recordedAt: new Date().toISOString(), results: [] }
+let unsaved = 0
 
 // Observations recorded next to your answer; useful when the browser and your eyes disagree.
 const watch = (element) => {
@@ -32,8 +35,9 @@ const show = () => {
   const sample = samples[index]
   $('progress').textContent = `${index + 1} of ${samples.length}`
   $('name').textContent = sample.name
-  $('about').textContent = sample.about
-  media = document.createElement(/\.(m4a|mp3)$/.test(sample.name) ? 'audio' : 'video')
+  $('about').textContent = sample.audio ? `Audio file, no picture: answer yes if you hear the tone. ${sample.about}` : sample.about
+  // Audio files use <audio> too, so a browser that only supports them as audio still gets a fair test.
+  media = document.createElement(sample.audio ? 'audio' : 'video')
   media.controls = true
   media.playsInline = true
   const observe = watch(media)
@@ -46,9 +50,16 @@ const show = () => {
 const record = async (answer) => {
   const sample = samples[index]
   const observed = { ...auto(), playRejected: auto.rejected || null }
-  const response = await fetch('/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: sample.name, answer, auto: observed, userAgent: navigator.userAgent }) })
-  if (!response.ok) { throw new Error(`Could not save answer (${response.status})`) }
-  $('status').textContent = `Saved: ${sample.name} = ${answer}`
+  report.results = report.results.filter((item) => item.file !== sample.name)
+  report.results.push({ file: sample.name, expect: sample.expect, answer, sha256: sample.sha256, auto: observed })
+  try {
+    const response = await fetch('/answer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file: sample.name, answer, auto: observed, userAgent: navigator.userAgent }) })
+    if (!response.ok) { throw new Error(`status ${response.status}`) }
+    $('status').textContent = `Saved: ${sample.name} = ${answer}`
+  } catch (error) {
+    unsaved += 1
+    $('status').textContent = `Not saved on the computer (${error.message}); it will be in the results box at the end.`
+  }
 }
 
 const finish = () => {
@@ -56,28 +67,57 @@ const finish = () => {
   $('player').replaceChildren()
   $('name').textContent = ''
   $('about').textContent = ''
-  $('progress').textContent = `Done: ${samples.length} samples. You can close this tab and stop the script.`
+  $('answer-buttons').hidden = true
+  $('progress').textContent = `Done: ${samples.length} samples.${unsaved ? ` ${unsaved} answer(s) could not be saved, so copy the results below.` : ' You can close this tab and stop the script.'}`
+  const order = samples.map((sample) => sample.name)
+  report.results.sort((a, b) => order.indexOf(a.file) - order.indexOf(b.file))
+  $('report').value = JSON.stringify(report, null, 2)
+  // The server already saved every answer; the copy box is only a fallback when saving failed.
+  $('done').hidden = !unsaved
 }
 
-document.addEventListener('keydown', async (event) => {
+const start = () => {
+  index = 0
+  $('start-buttons').hidden = true
+  $('answer-buttons').hidden = false
+  show()
+}
+
+const act = async (key) => {
+  if (index < 0) {
+    if (key === ' ') { start() }
+    return
+  }
+  if (index >= samples.length) { return }
+  if (answers[key]) {
+    await record(answers[key])
+    index += 1
+    if (index < samples.length) { show() } else { finish() }
+  } else if (key === 'r') {
+    media.currentTime = 0
+    media.play().catch(() => {})
+  } else if (key === 'arrowleft' && index > 0) {
+    index -= 1
+    show()
+  }
+}
+
+document.addEventListener('keydown', (event) => {
   if (event.metaKey || event.ctrlKey || event.altKey) { return }
-  const key = event.key.toLowerCase()
+  if (event.key === ' ' && index < 0) { event.preventDefault() }
+  act(event.key.toLowerCase()).catch((error) => { $('status').textContent = error.message })
+})
+$('start').addEventListener('click', start)
+;[['yes', 'y'], ['no', 'n'], ['replay', 'r'], ['back', 'arrowleft']].forEach(([id, key]) => {
+  $(id).addEventListener('click', () => act(key).catch((error) => { $('status').textContent = error.message }))
+})
+$('copy').addEventListener('click', async () => {
+  $('report').select()
   try {
-    if (index < 0) {
-      if (key === ' ') { event.preventDefault(); index = 0; show() }
-      return
-    }
-    if (index >= samples.length) { return }
-    if (answers[key]) {
-      await record(answers[key])
-      index += 1
-      if (index < samples.length) { show() } else { finish() }
-    } else if (key === 'r') {
-      media.currentTime = 0
-      media.play().catch(() => {})
-    } else if (key === 'arrowleft' && index > 0) {
-      index -= 1
-      show()
-    }
-  } catch (error) { $('status').textContent = error.message }
+    await navigator.clipboard.writeText($('report').value)
+    $('copy').textContent = 'Copied'
+  } catch {
+    // Clipboard API needs https or localhost; on a phone over plain http, fall back to the selection.
+    $('copy').textContent = document.execCommand('copy') ? 'Copied' : 'Select all and copy'
+  }
 })

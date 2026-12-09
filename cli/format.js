@@ -1,4 +1,4 @@
-import { basename } from 'node:path'
+import { basename, isAbsolute, relative } from 'node:path'
 
 const codes = { bold: 1, dim: 2, red: 31, green: 32, yellow: 33, magenta: 35 }
 const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
@@ -24,6 +24,12 @@ const oneLine = (text, width) => {
 
 // A file's name with its status icon. Problems (and read errors) hang beneath it off a
 // rounded left border; concerns only show with verbose.
+// Paths print relative to the working directory, unless the file lives outside it.
+const displayPath = (path) => {
+  const shown = relative(process.cwd(), path)
+  return !shown || shown.startsWith('..') || isAbsolute(shown) ? path : shown
+}
+
 const fileBlock = (file, { color = false, width = 100, verbose = false } = {}) => {
   const paint = painter(color)
   const look = looks[file.status]
@@ -33,7 +39,7 @@ const fileBlock = (file, { color = false, width = 100, verbose = false } = {}) =
     ...file.errors.map((error) => ({ look: looks.error, rule: 'unreadable', message: error.message }))
   ]
   const pad = Math.max(0, ...rows.map((row) => row.rule.length))
-  const lines = [`${paint(look.icon, look.color, 'bold')} ${paint(basename(file.file), 'bold')}`]
+  const lines = [`${paint(look.icon, look.color, 'bold')} ${paint(displayPath(file.file), 'bold')}`]
   rows.forEach((row, index) => {
     const border = index === rows.length - 1 ? '╰' : '│'
     const message = oneLine(row.message, width - pad - 10)

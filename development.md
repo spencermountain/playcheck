@@ -8,15 +8,18 @@ pnpm install
 
 ## Sample files (manual)
 
-Larger test videos in `tests/samples/`, for judging real playback by eye and ear. These are git-ignored, so generate them first.
+Larger test videos in `tests/samples/`, for judging real playback by eye and ear. Every video sample has a moving picture and a beeping tone; audio samples (marked on the page) only have the tone. These are git-ignored, so generate them first.
 
-- `pnpm files:generate` - creates the test video files. Existing files are skipped; delete one (or the folder) to regenerate it. Samples your ffmpeg build can't encode (e.g. no AV1 encoder) are reported as errors and skipped later.
+- `pnpm files:generate` - creates the test video files. Existing files are skipped; delete one (or the folder) to regenerate it. Samples your ffmpeg build can't encode (e.g. no AV1, HE-AAC, VVC or AMR encoder) are reported as errors and skipped later. It uses Homebrew's `ffmpeg-full` when installed. It also lists leftover files that are no longer in the sample list.
 - `pnpm files:test <safari|chrome|firefox>` - evaluate if these test files work. Opens each sample in that browser (automatically on macOS, port 4180) and records your answer for each one:
-  - `y` = ok - picture and sound played normally
-  - `c` = concern - played, with minor glitches
-  - `n` = problem - video or audio did not work
+  - `y` = played - the picture moved and you heard the tone
+  - `n` = did not play - no picture, no sound, or nothing at all
 
-  Answers are saved as you go to `tests/playback-results/<browser>-<date>.json`. Ctrl+C when done.
+  Samples expected to play come first (based on your previous answers for that browser, or playcheck's guess), so answers mostly run y, y, y … n, n, n. Answers are saved as you go to `results/<browser>-latest.json`; when a new run saves its first answer, the old file moves to `results/previous/`. When every sample is answered (or on Ctrl+C), it prints where playcheck's own verdict for that browser (with `--deep`) disagrees with your answers, and which answers changed since the last run.
+
+- `pnpm files:test <name> --lan` - for phones and tablets. Serves on your network and prints an address to open on the device (same Wi-Fi). Use names like `ios-safari`, `android-chrome` or `android-firefox` so playcheck compares against the right browser. The page has tap buttons, and if any answer fails to reach the computer, the last page shows the results to copy into `results/<name>-latest.json`.
+
+- `pnpm files:grid` - writes `results/grid.html`: every sample against every browser you've tested, with cells marked where your answer disagrees with playcheck, plus the codec-support data playcheck assumes. `files:test` rebuilds it after every answer, so it stays current.
 
 - `pnpm files:test --summary` - prints a table of the latest answers per browser, next to what playcheck expects. `*` marks answers that disagree.
 
@@ -46,6 +49,7 @@ scripts/
   files/           manual samples (tests/samples/)
     generate.js    pnpm files:generate
     test.js        pnpm files:test
+    grid.js        pnpm files:grid
     samples.js     sample definitions, shared by both
     page/          the page test.js serves
   fixtures/        automated fixtures (tests/fixtures/)

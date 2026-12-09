@@ -15,6 +15,7 @@
     "verify:fixtures": "node scripts/fixtures/verify.js",
     "files:generate": "node scripts/files/generate.js",
     "files:test": "node scripts/files/test.js",
+    "files:grid": "node scripts/files/grid.js",
     "prepublishOnly": "pnpm lint && pnpm test && pnpm run verify:fixtures"
   },
   "type": "module",

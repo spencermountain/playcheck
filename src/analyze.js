@@ -16,6 +16,11 @@ const describeGaps = (support) => {
     return `${status} in ${names.slice(0, 2).join(', ')}${more}`
   }).join('; ')
 }
+// Decoder messages FFmpeg recovers from, where real browsers still play the file.
+// - H.264 using more reference frames than its SPS declares: the decoder drops the oldest
+//   one and carries on ("number of reference frames (0+5) exceeds max (4; probably corrupt input), discarding one").
+const tolerated = [/^number of reference frames \(\d+\+\d+\) exceeds max/]
+
 const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}) => {
   const streams = (metadata.streams || []).filter((stream) => ['audio', 'video'].includes(stream.codec_type) && !stream.disposition?.attached_pic)
   const kind = streams.some((stream) => stream.codec_type === 'video') ? 'video' : 'audio'
@@ -45,8 +50,9 @@ const analyze = (metadata, { compatibility, browsers, file, structure, os } = {}
   // Lines logged by the demuxer (named like the format, e.g. "mov,mp4,m4a,3gp,3g2,mj2") are
   // about container metadata, such as a missing QuickTime chapter track, not decoding.
   // Damaged containers are caught by the structure checks or fail to probe at all.
+  // Some decoder messages are recoverable, and browsers play these files normally (see `tolerated`).
   const demuxer = metadata.format?.format_name
-  const diagnostics = (metadata.diagnostics || []).filter((item) => item.source !== demuxer)
+  const diagnostics = (metadata.diagnostics || []).filter((item) => item.source !== demuxer && !tolerated.some((pattern) => pattern.test(item.message)))
   if (diagnostics.length) {
     const total = diagnostics.reduce((sum, item) => sum + item.count, 0)
     const first = diagnostics[0]

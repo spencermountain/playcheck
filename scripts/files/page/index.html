@@ -1,16 +1,33 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><title>Playcheck manual playback</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Playcheck manual playback</title>
 <style>
-body{font:16px system-ui;max-width:760px;margin:32px auto;padding:0 16px;color:#222}
-#player video,#player audio{width:100%;max-height:360px;background:#000}
-#player audio{background:none}
+body{font:16px system-ui;max-width:760px;margin:24px auto;padding:0 16px;color:#222}
+#player video{width:100%;max-height:360px;background:#000}#player audio{width:100%}
 kbd{border:1px solid #aaa;border-radius:4px;padding:1px 6px;font:14px ui-monospace,monospace}
-.keys{color:#555}.name{font:600 18px ui-monospace,monospace}.about{color:#555}
+.rule{background:#f4f4f4;border-radius:6px;padding:10px 12px}
+.name{font:600 18px ui-monospace,monospace;word-break:break-all}.about{color:#555}
+.buttons{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+button{font:16px system-ui;padding:10px 16px;border-radius:6px;border:1px solid #888;background:#fff}
+#yes{border-color:#2a7;color:#185}#no{border-color:#c33;color:#a22}
+#done textarea{width:100%;height:220px;font:12px ui-monospace,monospace}
+[hidden]{display:none!important}
 </style>
 <h1>Playcheck manual playback</h1>
-<p id="progress">Turn your sound on, then press <kbd>space</kbd> to start.</p>
+<p class="rule">Every video has a <b>moving picture</b> and a <b>beeping tone</b>. If you saw it move <b>and</b> heard the beeps, answer <b>yes</b>. If the picture or the sound is missing, or it didn't play, answer <b>no</b>. Odd colours or comb lines still count as yes. Audio files have no picture, so for those just listen for the beeps.</p>
+<p id="progress">Turn your sound on, then press <kbd>space</kbd> or Start.</p>
 <p class="name" id="name"></p><p class="about" id="about"></p>
 <div id="player"></div>
-<p class="keys"><kbd>y</kbd> ok, played normally &nbsp; <kbd>c</kbd> concern, minor glitches &nbsp; <kbd>n</kbd> problem, video or audio didn't work &nbsp; <kbd>r</kbd> replay &nbsp; <kbd>←</kbd> back</p>
+<div class="buttons" id="start-buttons"><button id="start">Start</button></div>
+<div class="buttons" id="answer-buttons" hidden>
+  <button id="yes"><kbd>y</kbd> yes, played</button>
+  <button id="no"><kbd>n</kbd> no</button>
+  <button id="replay"><kbd>r</kbd> replay</button>
+  <button id="back"><kbd>←</kbd> back</button>
+</div>
 <p id="status"></p>
+<div id="done" hidden>
+  <p>Some answers did not reach the computer running the script (for example, the phone lost Wi-Fi). Copy these results into <code>results/&lt;browser&gt;-latest.json</code> there.</p>
+  <textarea id="report" readonly></textarea>
+  <div class="buttons"><button id="copy">Copy results</button></div>
+</div>
 <script type="module" src="/client.js"></script></html>
