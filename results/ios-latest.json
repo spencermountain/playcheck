@@ -1,0 +1,2626 @@
+{
+  "browser": "ios",
+  "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/161.1 Mobile/15E148 Safari/604.1",
+  "recordedAt": "2026-12-10T13:56:02.256Z",
+  "host": {
+    "platform": "darwin",
+    "release": "27.2.0",
+    "arch": "arm64"
+  },
+  "answers": {
+    "ok": "picture moved and the tone was heard",
+    "problem": "no picture, no sound, or did not play"
+  },
+  "results": [
+    {
+      "file": "ok-h264-aac.mp4",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "f64a3ab7319a686360ba13dd05b0121dda74dce2b81f345dd124345991f84d3d",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.648499666661969,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 10,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-vp9-opus.webm",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "a7b433ea1e66fb5fe49758c3357e7402295fcadce39d8feffedb18038b6c14bb",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.477147251,
+        "error": null,
+        "duration": 3.0135,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-vp8-vorbis.webm",
+      "expect": "ok",
+      "answer": "problem",
+      "sha256": "bbc6a4301172bf302d5e8147fef6582e2ac3a30e966e9c4b99ea26ad40988127",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.534909087,
+        "error": null,
+        "duration": 3.035999999,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-h264-baseline.mp4",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "5bb2412e0453b03470d358404917e75fb5ef60550825e0b1cd50f6df430df6dd",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7489424216658027,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 9,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-h264-mp3.mp4",
+      "expect": "ok",
+      "answer": "problem",
+      "sha256": "5860c24bf8675fc94e564e9445b1e73e145475881b7db8cc54a78c93eb859fce",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.4964329999994976,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 1,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-moov-at-end.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "4974b76f3ca7003e976749356116b5018e947c2978ab8e4df141962700ead984",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-fragmented.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "2426e714ec3aa9668d3292046729a1349bb620ea7a38f54aec5d0fedb0922b76",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.4917576653306537,
+        "error": null,
+        "duration": 3.0833333333333335,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 9,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-interlaced.mp4",
+      "expect": "concern",
+      "answer": "problem",
+      "sha256": "99c85ae2c592c4bcf69a4e1a4b3ae9e47d0f93b0f64faac83ccfe15996155aa0",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "interlaced-video"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "concern-surround.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "49aded5844efa732a86cf2f1676ab7c9e76bfe26ee48008aa8e46dee0ac1b1ff",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "multichannel-audio"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 144,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-60fps.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "ef1286d21b896e063fd112784e7453620b9bfbeb81fdd9d7f516e349b570655b",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.0150459373380296,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 8,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-flac.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "adfe12dcc8ce5aa32ccfadbf4969c6247ddf4136999c23ae39034cd3364e5954",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7283009106662828,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 10,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-h264-opus.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "13fdd3ea4af74d7d5415c2204720dbf6224bde4eb442dc8486e5aa1b00b7d4fd",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7375453536647099,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 10,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-vp9-opus.mp4",
+      "expect": "concern",
+      "answer": "problem",
+      "sha256": "0ea81f98e3c67c17e70df4cace2b383695d7540e1b620529f7bfbd896c27e5dc",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "concern-h264-fullrange.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "f15c17710903092a721ff2b7badce09143b695aad343287f65d3246be6128a29",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-he-aac.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "0ed5f748d1441cd0f71c5557a926274cb943b2ae340043a56b83c2477400b568",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "aac-profile"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.0443188826673104,
+        "error": null,
+        "duration": 3.013333333333333,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 10,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-h264-aac.mov",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "b7f74056f9f29aa5df971a64432f6b4117ed1f39a33fc096ca29b04d43f7394b",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.4847035923378006,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 9,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-hevc-hvc1.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "51e7da5757b720b2a5c8d2c99f1f743cb35fdd963e6293dbc49fd05c500c6807",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.47949982233439425,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 8,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-hdr-hevc.mp4",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "6b66629d70bf8520c8977e3e20a5c2604282ae6b31f5f78cec6443fdfb605264",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "hdr-color"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7431203573317628,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 8,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-vp9-profile2.webm",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "cf11bbba4e1fd2ea4301c3f480db4f10efe73b03559b7bd72dbf1b6c2b75dabf",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "vp9-profile"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.47386587,
+        "error": null,
+        "duration": 3.0135,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-av1-opus.webm",
+      "expect": "concern",
+      "answer": "problem",
+      "sha256": "dc5d809913a18cd2c86eff93377b96094ebd9366b85fc073036fb32bc4c19515",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata"
+        ],
+        "maxTime": 0,
+        "error": null,
+        "duration": 3.0135,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-av1-aac.mp4",
+      "expect": "concern",
+      "answer": "problem",
+      "sha256": "2af34036c073df779999edb05494c199c56eafbe26c5bbdedbc95b8d494c415e",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "concern-hevc-iphone.mov",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "72476e9f63d84d24a4148020f40e2e5944e66c29362ff4d818e199d2798af29c",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.421318965666273,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 8,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-vp9-444.webm",
+      "expect": "concern",
+      "answer": "problem",
+      "sha256": "a459b4bb263113deeb43a8272bbb80ff5104d7e4bd5fbf825cb525447e2b8b32",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "vp9-profile"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata"
+        ],
+        "maxTime": 0,
+        "error": null,
+        "duration": 3.0135,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-aac.m4a",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "da3cacc003330a088521bf69ecc4b0e8c2f5b30dc74bd25bb3d4e69a870b0e6b",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.4295179186624236,
+        "error": null,
+        "duration": 2.977333333333333,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-mp3.mp3",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "6da2247539e0a70ee4b6d0d3eb1f59f9997d7cf317703195590d5660e382e8f8",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7648883083318336,
+        "error": null,
+        "duration": 3.024,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "ok-wav.wav",
+      "expect": "ok",
+      "answer": "ok",
+      "sha256": "31f536b08d9236a76e73a33f0b433abd9da85deda22b54fb55e47b14141f38b8",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7613727460008722,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-flac.flac",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "aa3cea591a95575e204d72f9f29404a9ce112537742373d712cf3cd76cf8d724",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7868102650052042,
+        "error": null,
+        "duration": 3.008,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-vorbis.ogg",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "f51bf99b5d8d0d5b165268cbe66240f41939b8347de01b4e19576eb013aad330",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.5352495813358057,
+        "error": null,
+        "duration": 3.1201666666666665,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-opus.opus",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "6f084f703b7f3a05965ed6a6b4e1e8db2a96901b093fde573c8e12f125e701b1",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.4672387396640942,
+        "error": null,
+        "duration": 3.04,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-aac-adts.aac",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "962acbb3766e99dc19f0ec4a9d97872482e7084f36f6be208a4e0cab86867ca3",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.4862390393358065,
+        "error": null,
+        "duration": 3.029333333333333,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-wav-float.wav",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "feb8fb1eca0aa54bbf7ea22e28f5c66e0d9567275f911127dfb5dbccda36e9f3",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.3240430279978532,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "concern-webm-opus.webm",
+      "expect": "concern",
+      "answer": "ok",
+      "sha256": "2b2d9f45c3eca0f5cfc5a9de3106c9fe195f8de3e6fc5e0b2e8eff14041070e1",
+      "playcheck": {
+        "status": "passed",
+        "plays": true,
+        "rules": []
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.275120392,
+        "error": null,
+        "duration": 3.0135,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-dnxhr.mov",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "63b09cdc4ae89afabe2737b53fb0638d817c92c62583e2f943cbf500761727c4",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-jpeg2000.mov",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "7ba60d1ae4455f165dfb5f36e3f6ff26715f7a6ae03f1da03db3f17a540928e2",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-ffv1.mkv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "baa84d6bd11fc3c4c875e2847a297aebf2ec822211944a29b464de8610f9b0c3",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-cineform.mov",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "2d5d7e15cdc8e21cec1cf17fff53ab0fc7910c19682b6c925de6f0590b2f0a47",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-qtrle.mov",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "2673b4943451bd7bb00713c7703ff17f39f2e85deac06dc6d6dd811e5a80a083",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-svq1.mov",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "8c8945526943b782a3a735df41e3a7c27ea6268708c1ac89af83a3f6fa69566b",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-cinepak.avi",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "26a09f70bdbb430b1843c91893f976a984cb397428b077dfac07d77a1bc90960",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-huffyuv.avi",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "bbdb05538d4562b5b4a8fb4804deaef24eaaf7d395dfd1f3e946e48730fc71ed",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-divx3.avi",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "34b67ed7979279491c50f1cc1c719fb4807fa5a208b5f91c74d27158cb4b46bc",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-realvideo.rm",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "cd2daa5db62b3777e7220e41f592c0916b0ff13ddd3f80e7ba9a05e7f55c94d4",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-vc2.mkv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "256bcc25c9c3610c5d7650f526d113f195abeb7ebdca3abf36c69d055c9589c6",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-amr-3gp.3gp",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "e516595cf7f1ad9726c766c8588fa50b997eb58312a360d31cce1c88267d92a9",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 352,
+        "height": 288,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-truehd.mkv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "8208fa0f1358a926bc9b5f9cef69290874e9d34f2000d96df7aed5cbb188b7a8",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-aiff.aiff",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "dfb90394928164fbd773630ce8f8acc33ade1880f4b85355e93a8a3039e512e2",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.667548825002355,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-alac.m4a",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "ef65012daa4bc25e58ee759c1cae6b8c4a488376d7fd29a3c19d26c30dc85d1b",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7858812026657873,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-caf.caf",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "7b856b8a7b9ce54add2441ee0719c5254e8413dedae80909269385791428d0a1",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.7645612773335049,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-mulaw.wav",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "bee6baf70bc169d3bb074c6b6f091be114765210cbe2f7de2a464e1a69c4ecde",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.5272260736687066,
+        "error": null,
+        "duration": 3,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-adpcm.wav",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "8880e811ca2f3a608334d9d5b9414aee0169787e006cbfae504634fd11f28b18",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 0.46956150766534216,
+        "error": null,
+        "duration": 3.0189791666666665,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-wma.wma",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "4c7f2f62549096e7c489263acf650ec6064683dfc8b27765eae2bb0efe854d16",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-ac3.ac3",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "917c8eee1501fbcdd9d2ddad8661c3855797b18279ef719fb923428f307b0e0a",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.2529633766633896,
+        "error": null,
+        "duration": 3.008,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-mp2.mp2",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "7b714df18a7588c1a6aa5a33676e868c6b7130ffd5975d139c207ac32de474f7",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-amr.amr",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "131f68a29f05a75fdc8613d7eb1aa8cc8f18337f4f0b360dabfffdff759bd2f4",
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.244167909331577,
+        "error": null,
+        "duration": 3.02,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-speex.spx",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "554171f253edce68954c5219cfecc2d53657391f47a432b420c76209fb0240ce",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-wavpack.wv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "8f530bb6135bbb0c53cd311925faeafde0f0a45b122a2e156490eeca4ef113ad",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-tta.tta",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "e31d19b96e9534f34b7b0ce6921e8a84ab3388a0b968322f52429157974b289b",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-realaudio.ra",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "5a9f89de5b286c3dbdb38a3d89afd2a51ac3b6ee83bdc8b5331e46ca5d399e42",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-h264-mmco.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "776f6fbba1abd68e24fbc3ca7290acec65dfcab9317203ad22bacaf2326bb134",
+      "playcheck": {
+        "status": "problem",
+        "plays": false,
+        "rules": [
+          "decode-error"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.714868603332391,
+        "error": null,
+        "duration": 2.977333333333333,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 69,
+          "dropped": 68
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-corrupt-start.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "cac2e1ecc393e490440fd9c656f50447bea65494c777e3ddae92636be5ea1216",
+      "playcheck": {
+        "status": "error",
+        "plays": false,
+        "rules": [
+          "unreadable"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.2297069383326136,
+        "error": null,
+        "duration": 2.977333333333333,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 69,
+          "dropped": 69
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-truncated.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "bbecfad8e38776e880705c889cbdba30da058d11be67366c93edf499b1836c56",
+      "playcheck": {
+        "status": "problem",
+        "plays": false,
+        "rules": [
+          "decode-error",
+          "mp4-structure-invalid"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 10,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-missing-moov.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "0048d604ad7722637b9bca6d7c96ae241289fb1417245cf7d9d89f54ac272c46",
+      "playcheck": {
+        "status": "error",
+        "plays": false,
+        "rules": [
+          "unreadable"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-garbage.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "1b2244efdbab739abd2aad2be9e5531901f2af646bbda0ce9704309aa428837c",
+      "playcheck": {
+        "status": "error",
+        "plays": false,
+        "rules": [
+          "unreadable"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-empty.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "playcheck": {
+        "status": "error",
+        "plays": false,
+        "rules": [
+          "unreadable"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-hevc-hev1.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "4ff691c8a2064b561765aa6bbbfa0aaea6773116dcc83ef5f2ae317a7cd368ed",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "hevc-sample-entry"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-h264-444.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "11b2243c7fefd2fb849e71f92655279cb2a91e25c45f3b2d59c173dcf9b8168c",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "h264-pixel-format"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-10bit.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "def518d071638aad2de6ea62078a26a961ec6245aba03bb0a40adae0dedeb0a1",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "h264-pixel-format"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing",
+          "ended"
+        ],
+        "maxTime": 3,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 72,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-ac3-audio.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "de4f1cb94671c94d9870f9ea7fcca1731f5f17fe55c66933027cba82b653d342",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.1764433419985285,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 5,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-eac3-audio.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "e2b37ce194d09ad3c58314b3d02df6afe5b75b809e5a03c074cb31586c0c4793",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.5003781276633534,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 9,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-dts-audio.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "674844cd7e3ce3b72e97ed1b8e442a0a818dd481c6b2a536e69f90f99878e2de",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.4145603336702517,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 1,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-alac-audio.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "ec4c5818835b07e80158f9a8b6935a719d6e98363b1449961be8699008753526",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.5220596790021164,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 10,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-h264-pcm.mov",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "3b6319ba4441aa914459902e84f2ccf4084cdb3b5f469de513539aad05f2e976",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.2336074929988927,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 9,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-subtitles-only.mp4",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "d7bf41949d9e352959f21319fb05f0c5990aba485f7ea79d616a8ee302e40927",
+      "playcheck": {
+        "status": "error",
+        "plays": false,
+        "rules": [
+          "unreadable"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-mpeg4-part2.mp4",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "c6bc6f201b19d769832ebeecfa34705ec042118d7972acea07eb313e0e188fef",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.1238902766720456,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-mkv-h264.mkv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "e76ff5d59b0304b480d9265858afab5df5cc33f880d239df763d4ca954b43613",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-hevc.mkv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "78b4e0f66fe728ac1b42dddb3fcb75a3ca446bebbb086e5e0e36a287de19db17",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-h264-aac.ts",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "8853b12a0839eb916b075c42cd080f1f4b1ecf32d208ab27a4118cd2f3287bbc",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-mpeg2.ts",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "6722043805f5b87e18d23b17f4a61f3e52cc86c48d938ac3861bcb818a3c7204",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-mpeg1.mpg",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "42616de456a733986b6b9d0c5127ee0075674a7761f08f265dc2cd5d08e21de3",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-mjpeg.mov",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "7f5864f7f1c0c224e5e7c61da71079c97eb51318c790a505393f503dad4da261",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.4999234790005649,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 2,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-prores.mov",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "48bab058a1357b4787220e468f3899f1e5e9d9d6ce8011876afb2f451822fd4b",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 1.3149382143315327,
+        "error": null,
+        "duration": 3,
+        "width": 320,
+        "height": 180,
+        "frames": {
+          "total": 1,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    },
+    {
+      "file": "problem-avi.avi",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "aaa3bfdcdbd6848f9aa90beadc993c7a23b1e76318ca0663cbc459bc543e9611",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-theora-vorbis.ogv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "3715f2c2cd02c3e8018c5f0c89b49e281b387a62a5a8d0e18ef9ab11c67ab803",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-flv.flv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "3c05528047ef71dc227509892c006d5fcb47626182054974b433a20bffa471cc",
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-wmv.wmv",
+      "expect": "problem",
+      "answer": "problem",
+      "sha256": "647d70cd59990499220f80555353990a2dca03b50eed35933729eee15e1b8713",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "unusual-audio",
+          "container-support"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "error"
+        ],
+        "maxTime": 0,
+        "error": "4: ",
+        "duration": null,
+        "width": null,
+        "height": null,
+        "frames": {
+          "total": 0,
+          "dropped": 0
+        },
+        "playRejected": "NotSupportedError: The operation is not supported."
+      }
+    },
+    {
+      "file": "problem-h263.3gp",
+      "expect": "problem",
+      "answer": "ok",
+      "sha256": "c6daac38e60da5ad1eb78286a93512a7f6ee46dee4fc591ac762fcc5fb4ed791",
+      "playcheck": {
+        "status": "concern",
+        "plays": true,
+        "rules": [
+          "codec-support",
+          "container-support",
+          "mp4-faststart"
+        ]
+      },
+      "auto": {
+        "events": [
+          "waiting",
+          "loadedmetadata",
+          "loadeddata",
+          "canplay",
+          "playing"
+        ],
+        "maxTime": 2.1533025356618554,
+        "error": null,
+        "duration": 3,
+        "width": 352,
+        "height": 288,
+        "frames": {
+          "total": 1,
+          "dropped": 0
+        },
+        "playRejected": null
+      }
+    }
+  ]
+}

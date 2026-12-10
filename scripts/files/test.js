@@ -1,7 +1,10 @@
 // Entry point: manual playback check. Opens every sample in a real browser and records your answers.
 // usage:
 //   pnpm run files:test firefox          (or safari, chrome; opens the browser on macOS)
-//   pnpm run files:test ios-safari --lan (any name; serves on your network so a phone can open it)
+//   pnpm run files:test ios              (or android; serves on your network, open the printed link on your phone)
+//   pnpm run files:test ios --sim        (opens Safari in the iOS Simulator; needs Xcode)
+//   pnpm run files:test android --sim    (opens Chrome on an Android emulator or USB phone via adb)
+//   pnpm run files:test any-name --lan   (serves on your network so a phone can open it)
 //   pnpm run files:test --summary        (latest answers per browser; * marks answers that disagree with `expect`)
 // Every video sample has a moving picture and a beeping tone (audio samples: just the tone):
 //   y = ok       you saw the picture move AND heard the tone
@@ -17,7 +20,7 @@ import { createServer } from 'node:http'
 import { readFile, writeFile, mkdir, readdir, rename } from 'node:fs/promises'
 import { extname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { spawn } from 'node:child_process'
+import { spawn, execFile } from 'node:child_process'
 import { platform, release, arch, networkInterfaces } from 'node:os'
 import samples, { ffmpeg, ffprobe } from './samples.js'
 import { checkGlob } from '../../src/index.js'
@@ -94,9 +97,59 @@ const compare = (browser, report, checked, before) => {
   }
 }
 
+// Mobile browsers on this Mac. Each launcher opens the page and returns a description of the device,
+// or throws with what to install. The page and answers work exactly as on desktop.
+const run = (command, args) => new Promise((resolve, reject) => {
+  execFile(command, args, { timeout: 120000 }, (error, stdout, stderr) => (error ? reject(Object.assign(error, { stderr: String(stderr) })) : resolve(String(stdout))))
+})
+const runtimeVersion = (runtime) => (runtime.match(/iOS-([\d-]+)$/)?.[1] || '0').split('-').map(Number)
+const newer = (a, b) => { for (let i = 0; i < 3; i++) { if ((a[i] || 0) !== (b[i] || 0)) { return (b[i] || 0) - (a[i] || 0) } } return 0 }
+
+// The Simulator shares the Mac's network, so the 127.0.0.1 page works as is.
+// Uses a booted simulator if there is one, else the newest iPhone. SIMULATOR=<name or udid> picks one.
+const openIos = async (url) => {
+  const list = await run('xcrun', ['simctl', 'list', 'devices', 'available', '--json']).catch(() => {
+    throw new Error('Could not run xcrun simctl. Install Xcode and an iOS Simulator runtime (Xcode > Settings > Components), or use --lan with a real iPhone.')
+  })
+  const devices = Object.entries(JSON.parse(list).devices)
+    .filter(([runtime]) => runtime.includes('.iOS-'))
+    .flatMap(([runtime, items]) => items.map((item) => ({ ...item, version: runtimeVersion(runtime) })))
+    .sort((a, b) => newer(a.version, b.version))
+  const wanted = process.env.SIMULATOR
+  const device = wanted ? devices.find((item) => item.name === wanted || item.udid === wanted) : devices.find((item) => item.state === 'Booted') || devices.find((item) => item.name.startsWith('iPhone'))
+  if (!device) { throw new Error(wanted ? `No iOS Simulator named ${wanted}. See: xcrun simctl list devices available` : 'No iOS Simulator found. Add an iOS runtime in Xcode > Settings > Components.') }
+  console.log(`Starting ${device.name} (iOS ${device.version.join('.')}) in the iOS Simulator…`)
+  await run('xcrun', ['simctl', 'bootstatus', device.udid, '-b'])
+  spawn('open', ['-a', 'Simulator'], { stdio: 'ignore' })
+  await run('xcrun', ['simctl', 'openurl', device.udid, url])
+  return `iOS Simulator: ${device.name}, iOS ${device.version.join('.')}`
+}
+
+// adb reverse makes the phone's 127.0.0.1:<port> reach this Mac, over USB or into the emulator, so no Wi-Fi is needed.
+// With several devices attached, ANDROID_SERIAL=<serial> picks one (see: adb devices).
+const openAndroid = (pkg) => async (url, port) => {
+  const list = await run('adb', ['devices']).catch(() => {
+    throw new Error('Could not run adb. Install Android Studio (or: brew install --cask android-platform-tools), then start an emulator or plug in a phone with USB debugging on.')
+  })
+  const serials = list.split('\n').slice(1).map((line) => line.trim().split(/\s+/)).filter(([, state]) => state === 'device').map(([serial]) => serial)
+  const serial = process.env.ANDROID_SERIAL || serials[0]
+  if (!serial) { throw new Error('No Android device found by adb. Start an emulator (Android Studio > Device Manager, a "Google Play" image has Chrome) or plug in a phone with USB debugging on.') }
+  const adb = (...args) => run('adb', ['-s', serial, ...args])
+  await adb('reverse', `tcp:${port}`, `tcp:${port}`)
+  const prop = async (name) => (await adb('shell', 'getprop', name).catch(() => '')).trim()
+  const emulator = serial.startsWith('emulator-') || (await prop('ro.kernel.qemu')) === '1' || (await prop('ro.boot.qemu')) === '1'
+  const device = `${emulator ? 'Android emulator' : 'Android device'}: ${await prop('ro.product.model')}, Android ${await prop('ro.build.version.release')}`
+  // adb shell joins its arguments into one device shell command, so the URL is quoted.
+  const started = await adb('shell', 'am', 'start', '-a', 'android.intent.action.VIEW', '-d', `'${url}'`, pkg)
+  if (/Error/.test(started)) { throw new Error(`Could not open ${pkg} on ${serial}. Is it installed? (An emulator needs a "Google Play" system image for Chrome.)\n${started.trim()}`) }
+  return device
+}
+
+const launchers = { ios: openIos, 'ios-safari': openIos, android: openAndroid('com.android.chrome'), 'android-chrome': openAndroid('com.android.chrome'), 'android-firefox': openAndroid('org.mozilla.firefox') }
+
 const lanAddress = () => Object.values(networkInterfaces()).flat().find((item) => item && item.family === 'IPv4' && !item.internal)?.address
 
-const serve = async (browser, { lan }) => {
+const serve = async (browser, { lan, sim }) => {
   const port = Number(process.env.PORT || 4180)
   const host = lan ? '0.0.0.0' : '127.0.0.1'
   const types = { '.mp4': 'video/mp4', '.webm': 'video/webm', '.mkv': 'video/x-matroska', '.ts': 'video/mp2t', '.mov': 'video/quicktime', '.avi': 'video/x-msvideo', '.ogv': 'video/ogg', '.flv': 'video/x-flv', '.wmv': 'video/x-ms-wmv', '.mpg': 'video/mpeg', '.3gp': 'video/3gpp', '.rm': 'application/vnd.rn-realmedia', '.m4a': 'audio/mp4', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.flac': 'audio/flac', '.ogg': 'audio/ogg', '.opus': 'audio/ogg', '.spx': 'audio/ogg', '.aac': 'audio/aac', '.aiff': 'audio/aiff', '.caf': 'audio/x-caf', '.wma': 'audio/x-ms-wma', '.ac3': 'audio/ac3', '.mp2': 'audio/mpeg', '.amr': 'audio/amr', '.wv': 'audio/wavpack', '.tta': 'audio/x-tta', '.ra': 'audio/x-pn-realaudio' }
@@ -205,6 +258,14 @@ const serve = async (browser, { lan }) => {
     } else {
       console.log(`Page: ${local}  (Ctrl+C when done)`)
       if (platform() === 'darwin' && apps[browser]) { spawn('open', ['-a', apps[browser], local], { stdio: 'ignore' }) }
+      if (sim && launchers[browser]) {
+        launchers[browser](local, port).then((device) => {
+          report.device = device
+          console.log(`Opened on ${device}`)
+        }, (error) => {
+          console.error(`${error.message}${error.stderr ? `\n${error.stderr.trim()}` : ''}\nThe server is still running, so you can open the page yourself.`)
+        })
+      }
     }
   })
 }
@@ -214,11 +275,14 @@ const [argument] = args.filter((item) => !item.startsWith('--'))
 if (args.includes('--summary')) {
   await summary()
 } else if (/^[a-z][a-z0-9-]{0,30}$/.test(argument || '')) {
-  try { await serve(argument, { lan: args.includes('--lan') }) } catch (error) {
+  // Mobile names test a real phone on your Wi-Fi unless --sim asks for the simulator or emulator.
+  const sim = args.includes('--sim') && Boolean(launchers[argument])
+  const lan = args.includes('--lan') || (Boolean(launchers[argument]) && !sim)
+  try { await serve(argument, { lan, sim }) } catch (error) {
     console.error(error.message)
     process.exitCode = 2
   }
 } else {
-  console.error('usage: pnpm run files:test <safari|chrome|firefox|any-name> [--lan] | --summary')
+  console.error('usage: pnpm run files:test <safari|chrome|firefox|ios|android|any-name> [--lan] [--sim] | --summary')
   process.exitCode = 1
 }
