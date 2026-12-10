@@ -3,6 +3,11 @@ import packageInfo from '../package.json' with { type: 'json' }
 import { parseArgs } from 'node:util'
 import { checkGlob, listRules, loadCompatibility } from '../src/index.js'
 import { reporter, usage, help } from './format.js'
+import { existsSync } from 'node:fs'
+
+// Machine-specific settings (e.g. FFMPEG_PATH) from the git-ignored .env, if present. Shell variables win.
+const localEnv = new URL('../.env', import.meta.url)
+if (existsSync(localEnv)) { process.loadEnvFile(localEnv) }
 
 const main = async () => {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {

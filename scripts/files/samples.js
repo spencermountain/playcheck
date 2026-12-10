@@ -10,9 +10,12 @@
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { spawnSync } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
+// Machine-specific settings (e.g. FFMPEG_PATH) from the git-ignored .env, if present. Shell variables win.
+const localEnv = new URL('../../.env', import.meta.url)
+if (existsSync(localEnv)) { process.loadEnvFile(localEnv) }
 // Prefer Homebrew's keg-only ffmpeg-full (more encoders, e.g. libaom-av1) when installed; env vars win.
 const full = ['/opt/homebrew/opt/ffmpeg-full/bin', '/usr/local/opt/ffmpeg-full/bin'].find((dir) => existsSync(join(dir, 'ffmpeg')))
 const ffmpeg = process.env.FFMPEG_PATH || (full ? join(full, 'ffmpeg') : 'ffmpeg')
@@ -27,31 +30,36 @@ const hevc = ['-c:v', 'libx265', '-preset', 'ultrafast', '-x265-params', 'log-le
 const opus = ['-c:a', 'libopus', '-b:a', '48k']
 const faststart = ['-movflags', '+faststart']
 
-const run = (command, args) => {
-  const result = spawnSync(command, args, { encoding: 'utf8' })
-  if (result.error) { throw result.error }
-  return result
-}
-const encode = (args, file) => {
-  const result = run(ffmpeg, ['-v', 'error', '-y', ...args, '-t', seconds, file])
+// Async (not spawnSync) so generate.js can animate its spinner while FFmpeg runs.
+const run = (command, args) => new Promise((resolve, reject) => {
+  const child = spawn(command, args, { stdio: ['ignore', 'pipe', 'pipe'] })
+  let stdout = ''
+  let stderr = ''
+  child.stdout.setEncoding('utf8').on('data', (chunk) => { stdout += chunk })
+  child.stderr.setEncoding('utf8').on('data', (chunk) => { stderr += chunk })
+  child.on('error', reject)
+  child.on('close', (status) => resolve({ status, stdout, stderr }))
+})
+const encode = async (args, file) => {
+  const result = await run(ffmpeg, ['-v', 'error', '-y', ...args, '-t', seconds, file])
   if (result.status !== 0) { throw new Error(result.stderr.trim() || `ffmpeg exited ${result.status}`) }
 }
 // AV1: libaom-av1 if this ffmpeg has it, else libsvtav1.
-const av1 = (audio, extra = []) => (file) => {
-  const encoders = run(ffmpeg, ['-hide_banner', '-encoders']).stdout
+const av1 = (audio, extra = []) => async (file) => {
+  const encoders = (await run(ffmpeg, ['-hide_banner', '-encoders'])).stdout
   const options = {
     'libaom-av1': ['-c:v', 'libaom-av1', '-cpu-used', '8', '-b:v', '200k'],
     libsvtav1: ['-c:v', 'libsvtav1', '-preset', '12', '-b:v', '200k', '-pix_fmt', 'yuv420p']
   }
   const encoder = Object.keys(options).find((name) => new RegExp(`\\s${name}\\s`).test(encoders))
   if (!encoder) { throw new Error(`No AV1 encoder (libaom-av1 or libsvtav1) in ${ffmpeg}. Install ffmpeg-full (brew install ffmpeg-full) or set FFMPEG_PATH.`) }
-  encode([...av, ...options[encoder], ...audio, ...extra], file)
+  await encode([...av, ...options[encoder], ...audio, ...extra], file)
   return `encoded with ${encoder}`
 }
 // Errors ffprobe prints while probing headers and the first few frames.
-const probeErrors = (file) => run(ffprobe, ['-v', 'error', '-show_streams', '-of', 'json', file]).stderr.trim()
+const probeErrors = async (file) => (await run(ffprobe, ['-v', 'error', '-show_streams', '-of', 'json', file])).stderr.trim()
 // Errors from decoding every frame.
-const decodeErrors = (file) => run(ffmpeg, ['-v', 'error', '-i', file, '-f', 'null', '-']).stderr.trim()
+const decodeErrors = async (file) => (await run(ffmpeg, ['-v', 'error', '-i', file, '-f', 'null', '-'])).stderr.trim()
 
 // Deterministic PRNG so the same seed corrupts the same bytes.
 const random = (seed) => () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648
@@ -77,15 +85,15 @@ const corruptH264 = ({ pick, accept }) => async (file) => {
   const work = await mkdtemp(join(tmpdir(), 'playcheck-sample-'))
   try {
     const raw = join(work, 'clean.h264')
-    encode([...picture(), ...h264, '-profile:v', 'high', '-x264-params', 'keyint=72:ref=4:bframes=3:b-pyramid=normal', '-bsf:v', 'h264_mp4toannexb', '-f', 'h264'], raw)
+    await encode([...picture(), ...h264, '-profile:v', 'high', '-x264-params', 'keyint=72:ref=4:bframes=3:b-pyramid=normal', '-bsf:v', 'h264_mp4toannexb', '-f', 'h264'], raw)
     const clean = await readFile(raw)
     for (let seed = 1; seed <= 200; seed++) {
       const broken = join(work, 'broken.h264')
       const candidate = join(work, 'candidate.mp4')
       await writeFile(broken, corruptSlices(clean, seed, pick))
-      const muxed = run(ffmpeg, ['-v', 'error', '-y', '-r', '24', '-i', broken, ...tone, '-t', seconds, '-c:v', 'copy', ...aac, ...faststart, candidate])
+      const muxed = await run(ffmpeg, ['-v', 'error', '-y', '-r', '24', '-i', broken, ...tone, '-t', seconds, '-c:v', 'copy', ...aac, ...faststart, candidate])
       if (muxed.status !== 0) { continue }
-      const found = accept(candidate)
+      const found = await accept(candidate)
       if (found) {
         await writeFile(file, await readFile(candidate), { flag: 'wx' })
         return `seed ${seed}: ${found}`
@@ -100,7 +108,7 @@ const truncated = (args, fraction) => async (file) => {
   const work = await mkdtemp(join(tmpdir(), 'playcheck-sample-'))
   try {
     const full = join(work, 'full.mp4')
-    encode(args, full)
+    await encode(args, full)
     const data = await readFile(full)
     await writeFile(file, data.subarray(0, Math.floor(data.length * fraction)), { flag: 'wx' })
     return `kept ${Math.round(fraction * 100)}% of ${data.length} bytes`
@@ -109,12 +117,12 @@ const truncated = (args, fraction) => async (file) => {
 
 const vorbis = ['-c:a', 'libvorbis', '-q:a', '2']
 // HE-AAC needs an encoder FFmpeg's own AAC lacks: AudioToolbox (macOS) or libfdk_aac.
-const heAac = (file) => {
-  const encoders = run(ffmpeg, ['-hide_banner', '-encoders']).stdout
+const heAac = async (file) => {
+  const encoders = (await run(ffmpeg, ['-hide_banner', '-encoders'])).stdout
   const options = { aac_at: ['-c:a', 'aac_at', '-profile:a', '4', '-b:a', '48k'], libfdk_aac: ['-c:a', 'libfdk_aac', '-profile:a', 'aac_he', '-b:a', '48k'] }
   const encoder = Object.keys(options).find((name) => new RegExp(`\\s${name}\\s`).test(encoders))
   if (!encoder) { throw new Error(`No HE-AAC encoder (aac_at or libfdk_aac) in ${ffmpeg}.`) }
-  encode([...av, ...h264, ...options[encoder], ...faststart], file)
+  await encode([...av, ...h264, ...options[encoder], ...faststart], file)
   return `encoded with ${encoder}`
 }
 // A file with only a subtitle track: nothing to see or hear.
@@ -123,7 +131,7 @@ const subtitlesOnly = async (file) => {
   try {
     const srt = join(work, 'captions.srt')
     await writeFile(srt, '1\n00:00:00,000 --> 00:00:03,000\nThere is no picture or sound in this file.\n')
-    const result = run(ffmpeg, ['-v', 'error', '-y', '-i', srt, '-c:s', 'mov_text', file])
+    const result = await run(ffmpeg, ['-v', 'error', '-y', '-i', srt, '-c:s', 'mov_text', file])
     if (result.status !== 0) { throw new Error(result.stderr.trim() || `ffmpeg exited ${result.status}`) }
     return 'subtitle track only'
   } finally { await rm(work, { recursive: true, force: true }) }
@@ -202,8 +210,8 @@ const samples = [
   { name: 'problem-realaudio.ra', expect: 'problem', audio: true, about: 'RealAudio 1 (.ra).', args: [...tone, '-c:a', 'real_144', '-ar', '8000', '-ac', '1', '-f', 'rm'] },
 
   // Problems: likely fail, or play without picture or sound, somewhere
-  { name: 'problem-h264-mmco.mp4', expect: 'problem', about: 'Damaged H.264 mid-file ("mmco: unref short failure" when decoding).', build: corruptH264({ pick: (slice, type) => type === 1 && slice % 3 === 1, accept: (file) => /mmco/.test(decodeErrors(file)) && 'mmco errors on decode' }) },
-  { name: 'problem-h264-corrupt-start.mp4', expect: 'problem', about: 'Damaged H.264 in the first frames.', build: corruptH264({ pick: (slice) => slice < 4, accept: (file) => /h264/.test(probeErrors(file)) && 'decoder errors during ffprobe' }) },
+  { name: 'problem-h264-mmco.mp4', expect: 'problem', about: 'Damaged H.264 mid-file ("mmco: unref short failure" when decoding).', build: corruptH264({ pick: (slice, type) => type === 1 && slice % 3 === 1, accept: async (file) => /mmco/.test(await decodeErrors(file)) && 'mmco errors on decode' }) },
+  { name: 'problem-h264-corrupt-start.mp4', expect: 'problem', about: 'Damaged H.264 in the first frames.', build: corruptH264({ pick: (slice) => slice < 4, accept: async (file) => /h264/.test(await probeErrors(file)) && 'decoder errors during ffprobe' }) },
   { name: 'problem-truncated.mp4', expect: 'problem', about: 'Download cut off halfway: the index is there, half the media is missing.', build: truncated([...av, ...h264, ...aac, ...faststart], 0.5) },
   { name: 'problem-missing-moov.mp4', expect: 'problem', about: 'Index-at-end file cut off at 90%, so the index is missing.', build: truncated([...av, ...h264, ...aac], 0.9) },
   { name: 'problem-garbage.mp4', expect: 'problem', about: 'Random bytes with an .mp4 name.', build: async (file) => { const next = random(7); await writeFile(file, Buffer.from(Array.from({ length: 16384 }, () => Math.floor(next() * 256))), { flag: 'wx' }); return '16 KiB of noise' } },

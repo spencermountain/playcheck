@@ -4,9 +4,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { checkGlob, loadCompatibility, listRules } from '../../src/index.js'
 import analyze from '../../src/analyze.js'
 import expectations from '../../tests/fixtures/expectations.json' with { type: 'json' }
+
+// Machine-specific settings (e.g. FFMPEG_PATH) from the git-ignored .env, if present. Shell variables win.
+const localEnv = new URL('../../.env', import.meta.url)
+if (existsSync(localEnv)) { process.loadEnvFile(localEnv) }
 
 const directory = fileURLToPath(new URL('../../tests/fixtures/', import.meta.url))
 const output = await mkdtemp(join(tmpdir(), 'playcheck-fixes-'))
