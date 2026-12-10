@@ -3,7 +3,20 @@ import packageInfo from '../package.json' with { type: 'json' }
 import { parseArgs } from 'node:util'
 import { checkGlob, listRules, loadCompatibility } from '../src/index.js'
 import { reporter, usage, help } from './format.js'
-import { existsSync } from 'node:fs'
+import { columns, pickBrowsers, playback } from './grid.js'
+import { existsSync, statSync } from 'node:fs'
+import { dirname, resolve, sep } from 'node:path'
+
+// The folder each input names: a directory itself, a file's folder, or a glob's fixed leading part.
+const baseOf = (input) => {
+  try { return statSync(input).isDirectory() ? resolve(input) : dirname(resolve(input)) } catch {}
+  const fixed = []
+  for (const part of input.split(/[\\/]/)) {
+    if (/[*?[\]{}]/.test(part)) { break }
+    fixed.push(part)
+  }
+  return resolve(fixed.join(sep) || '.')
+}
 
 // Machine-specific settings (e.g. FFMPEG_PATH) from the git-ignored .env, if present. Shell variables win.
 const localEnv = new URL('../.env', import.meta.url)
@@ -14,7 +27,7 @@ const main = async () => {
     version: { type: 'boolean' }, json: { type: 'boolean' }, audio: { type: 'boolean' }, video: { type: 'boolean' },
     // --quiet is now the default; still accepted so older scripts keep working.
     help: { type: 'boolean', short: 'h' }, quiet: { type: 'boolean', short: 'q' }, verbose: { type: 'boolean', short: 'v' }, deep: { type: 'boolean' }, overrides: { type: 'string' },
-    os: { type: 'string' }, browsers: { type: 'string' }, browser: { type: 'string' }, concurrency: { type: 'string', default: '4' }, ffprobe: { type: 'string' }, 'fail-on': { type: 'string', default: 'problem' }
+    os: { type: 'string' }, browsers: { type: 'string' }, 'problem-only': { type: 'boolean' }, browser: { type: 'string' }, concurrency: { type: 'string', default: '4' }, ffprobe: { type: 'string' }, 'fail-on': { type: 'string', default: 'problem' }
   } })
   const color = Boolean(process.stdout.isTTY) && !('NO_COLOR' in process.env)
   if (values.version) {
@@ -22,7 +35,7 @@ const main = async () => {
     return
   }
   if (values.help) {
-    const browsers = Object.keys((await loadCompatibility(values.overrides)).browsers)
+    const browsers = Object.keys(columns)
     console.log(values.json ? JSON.stringify(usage(browsers), null, 2) : help(packageInfo, browsers, { color }))
     return
   }
@@ -48,19 +61,29 @@ const main = async () => {
   if (values.video) { kind = 'video' }
   const concurrency = Number(values.concurrency)
   if (!Number.isInteger(concurrency) || concurrency < 1) { throw new Error('--concurrency must be a positive integer') }
-  // --browser is an alias; both flags may be given and are merged.
-  const browsers = [values.browsers, values.browser].filter(Boolean).join(',').split(',').filter(Boolean)
-  const options = { kind, concurrency, os: values.os, overrides: values.overrides, browsers: browsers.length ? browsers : undefined, ffprobePath: values.ffprobe, deep: values.deep }
+  // --browser is an alias; both flags may be given and are merged. They pick the grid's columns,
+  // and only those browsers are analyzed. Default: chrome, firefox, safari, edge, ios, android.
+  const requested = [values.browsers, values.browser].filter(Boolean).join(',').split(',').filter(Boolean)
+  const browsers = pickBrowsers(requested, Object.keys((await loadCompatibility(values.overrides)).browsers))
+  const problemOnly = Boolean(values['problem-only'])
+  const options = { kind, concurrency, os: values.os, overrides: values.overrides, browsers: browsers.map((browser) => browser.target), ffprobePath: values.ffprobe, deep: values.deep }
+  // Each file gets playback: { chrome: 'plays' | 'fails' | 'unknown', … }, the grid's row.
+  const withPlayback = (file) => {
+    if (file) { file.playback = playback(file, browsers) }
+    return file
+  }
   let report
   if (values.json) {
     report = await checkGlob(positionals, options)
-    console.log(JSON.stringify(report, null, 2))
+    report.files.forEach(withPlayback)
+    const files = problemOnly ? report.files.filter((file) => Object.values(file.playback).includes('fails')) : report.files
+    console.log(JSON.stringify({ browsers: browsers.map((browser) => browser.name), ...report, files }, null, 2))
   } else {
-    const progress = reporter(process.stdout, { color, verbose: values.verbose })
+    const progress = reporter(process.stdout, { color, verbose: values.verbose, browsers, problemOnly, bases: positionals.map(baseOf) })
     // Restore the cursor if interrupted mid-spinner.
     process.once('SIGINT', () => { progress.done(); process.exit(130) })
     try {
-      report = await checkGlob(positionals, { ...options, onStart: progress.start, onResult: progress.result })
+      report = await checkGlob(positionals, { ...options, onStart: progress.start, onResult: (file) => progress.result(withPlayback(file)) })
     } catch (error) {
       progress.done()
       throw error

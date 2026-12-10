@@ -1,0 +1,956 @@
+{
+  "generatedAt": "2026-12-10T14:42:19.719Z",
+  "source": "results/*-latest.json",
+  "browsers": {
+    "chrome": {
+      "name": "chrome",
+      "recordedAt": "2026-12-10T13:42:51.224Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36",
+      "host": {
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64"
+      }
+    },
+    "firefox": {
+      "name": "firefox",
+      "recordedAt": "2026-12-10T13:39:19.296Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:161.0) Gecko/20100101 Firefox/161.0",
+      "host": {
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64"
+      }
+    },
+    "ios_saf": {
+      "name": "ios",
+      "recordedAt": "2026-12-10T13:56:02.256Z",
+      "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/161.1 Mobile/15E148 Safari/604.1",
+      "host": {
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64"
+      }
+    },
+    "safari": {
+      "name": "safari",
+      "recordedAt": "2026-12-10T13:45:37.549Z",
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15",
+      "host": {
+        "platform": "darwin",
+        "release": "27.2.0",
+        "arch": "arm64"
+      }
+    }
+  },
+  "tracks": {
+    "aac:aac": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-aac-adts.aac"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-aac-adts.aac"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-aac-adts.aac"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-aac-adts.aac"
+      }
+    },
+    "aiff:pcm_s16be": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-aiff.aiff"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-aiff.aiff"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-aiff.aiff"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-aiff.aiff"
+      }
+    },
+    "asf:wmav2": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-wma.wma"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-wma.wma"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-wma.wma"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-wma.wma"
+      }
+    },
+    "flac:flac": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-flac.flac"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-flac.flac"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-flac.flac"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-flac.flac"
+      }
+    },
+    "iso-bmff:aac": {
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-h263.3gp"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h263.3gp"
+      }
+    },
+    "iso-bmff:amr_nb": {
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-amr-3gp.3gp"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-amr-3gp.3gp"
+      }
+    },
+    "iso-bmff:h263:420p8": {
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-h263.3gp"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h263.3gp"
+      }
+    },
+    "matroska:aac": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-hevc.mkv"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-hevc.mkv"
+      }
+    },
+    "matroska:h264:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-mkv-h264.mkv"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-mkv-h264.mkv"
+      }
+    },
+    "matroska:hevc:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-hevc.mkv"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-hevc.mkv"
+      }
+    },
+    "matroska:truehd": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-truehd.mkv"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-truehd.mkv"
+      }
+    },
+    "mov:aac": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      }
+    },
+    "mov:cfhd:422p10": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-cineform.mov"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-cineform.mov"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-cineform.mov"
+      }
+    },
+    "mov:dnxhd:422p8": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-dnxhr.mov"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-dnxhr.mov"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-dnxhr.mov"
+      }
+    },
+    "mov:h264:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-h264-pcm.mov"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-h264-aac.mov"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-h264-pcm.mov"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h264-pcm.mov"
+      }
+    },
+    "mov:hevc:420p8:hvc1": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-hevc-iphone.mov"
+      }
+    },
+    "mov:jpeg2000:420p8": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-jpeg2000.mov"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-jpeg2000.mov"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-jpeg2000.mov"
+      }
+    },
+    "mov:mjpeg:420p8": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-mjpeg.mov"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-mjpeg.mov"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mjpeg.mov"
+      }
+    },
+    "mov:pcm_s16le": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-h264-pcm.mov"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-h264-pcm.mov"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-prores.mov"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-prores.mov"
+      }
+    },
+    "mov:prores:422p10": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-prores.mov"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-prores.mov"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-prores.mov"
+      }
+    },
+    "mov:qtrle:rgb24": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-qtrle.mov"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-qtrle.mov"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-qtrle.mov"
+      }
+    },
+    "mov:svq1:410p8": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-svq1.mov"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-svq1.mov"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-svq1.mov"
+      }
+    },
+    "mp3:mp3": {
+      "chrome": {
+        "status": "plays",
+        "sample": "ok-mp3.mp3"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "ok-mp3.mp3"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "ok-mp3.mp3"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "ok-mp3.mp3"
+      }
+    },
+    "mp4:aac": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-h264-10bit.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-h264-10bit.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-mpeg4-part2.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mpeg4-part2.mp4"
+      }
+    },
+    "mp4:ac3": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-ac3-audio.mp4"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-ac3-audio.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-ac3-audio.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-ac3-audio.mp4"
+      }
+    },
+    "mp4:alac": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-alac.m4a"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-alac.m4a"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-alac-audio.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-alac-audio.mp4"
+      }
+    },
+    "mp4:av1:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-av1-aac.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-av1-aac.mp4"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "concern-av1-aac.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-av1-aac.mp4"
+      }
+    },
+    "mp4:dts": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-dts-audio.mp4"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-dts-audio.mp4"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-dts-audio.mp4"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-dts-audio.mp4"
+      }
+    },
+    "mp4:eac3": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-eac3-audio.mp4"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-eac3-audio.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-eac3-audio.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-eac3-audio.mp4"
+      }
+    },
+    "mp4:flac": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-flac.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-flac.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-flac.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-flac.mp4"
+      }
+    },
+    "mp4:h264:420p10": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-h264-10bit.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-h264-10bit.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-h264-10bit.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h264-10bit.mp4"
+      }
+    },
+    "mp4:h264:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-he-aac.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-he-aac.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-alac-audio.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-alac-audio.mp4"
+      }
+    },
+    "mp4:h264:444p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-h264-444.mp4"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-h264-444.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-h264-444.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h264-444.mp4"
+      }
+    },
+    "mp4:hevc:420p10:hvc1": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-hdr-hevc.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-hdr-hevc.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-hdr-hevc.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-hdr-hevc.mp4"
+      }
+    },
+    "mp4:hevc:420p8:hev1": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-hevc-hev1.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-hevc-hev1.mp4"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-hevc-hev1.mp4"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-hevc-hev1.mp4"
+      }
+    },
+    "mp4:hevc:420p8:hvc1": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-hevc-hvc1.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-hevc-hvc1.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-hevc-hvc1.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-hevc-hvc1.mp4"
+      }
+    },
+    "mp4:mp3": {
+      "chrome": {
+        "status": "plays",
+        "sample": "ok-h264-mp3.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "ok-h264-mp3.mp4"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "ok-h264-mp3.mp4"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "ok-h264-mp3.mp4"
+      }
+    },
+    "mp4:mpeg4:420p8": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-mpeg4-part2.mp4"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-mpeg4-part2.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-mpeg4-part2.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mpeg4-part2.mp4"
+      }
+    },
+    "mp4:opus": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-vp9-opus.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-vp9-opus.mp4"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-h264-opus.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-vp9-opus.mp4"
+      }
+    },
+    "mp4:vp9:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-vp9-opus.mp4"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-vp9-opus.mp4"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "concern-vp9-opus.mp4"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-vp9-opus.mp4"
+      }
+    },
+    "mpeg:mp2": {
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mpeg1.mpg"
+      }
+    },
+    "mpeg:mpeg1video:420p8": {
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mpeg1.mpg"
+      }
+    },
+    "mpegts:aac": {
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h264-aac.ts"
+      }
+    },
+    "mpegts:h264:420p8": {
+      "safari": {
+        "status": "plays",
+        "sample": "problem-h264-aac.ts"
+      }
+    },
+    "mpegts:mp2": {
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mpeg2.ts"
+      }
+    },
+    "mpegts:mpeg2video:420p8": {
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mpeg2.ts"
+      }
+    },
+    "ogg:opus": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-opus.opus"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-opus.opus"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-opus.opus"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-opus.opus"
+      }
+    },
+    "ogg:theora:420p8": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-theora-vorbis.ogv"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-theora-vorbis.ogv"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "problem-theora-vorbis.ogv"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "problem-theora-vorbis.ogv"
+      }
+    },
+    "ogg:vorbis": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-vorbis.ogg"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-vorbis.ogg"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-vorbis.ogg"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-vorbis.ogg"
+      }
+    },
+    "wav:adpcm_ima_wav": {
+      "chrome": {
+        "status": "fails",
+        "sample": "problem-adpcm.wav"
+      },
+      "firefox": {
+        "status": "fails",
+        "sample": "problem-adpcm.wav"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-adpcm.wav"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-adpcm.wav"
+      }
+    },
+    "wav:pcm_f32le": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-wav-float.wav"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-wav-float.wav"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-wav-float.wav"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-wav-float.wav"
+      }
+    },
+    "wav:pcm_mulaw": {
+      "chrome": {
+        "status": "plays",
+        "sample": "problem-mulaw.wav"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "problem-mulaw.wav"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "problem-mulaw.wav"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "problem-mulaw.wav"
+      }
+    },
+    "wav:pcm_s16le": {
+      "chrome": {
+        "status": "plays",
+        "sample": "ok-wav.wav"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "ok-wav.wav"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "ok-wav.wav"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "ok-wav.wav"
+      }
+    },
+    "webm:av1:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-av1-opus.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-av1-opus.webm"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "concern-av1-opus.webm"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-av1-opus.webm"
+      }
+    },
+    "webm:opus": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-webm-opus.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-webm-opus.webm"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-webm-opus.webm"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-webm-opus.webm"
+      }
+    },
+    "webm:vorbis": {
+      "chrome": {
+        "status": "plays",
+        "sample": "ok-vp8-vorbis.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "ok-vp8-vorbis.webm"
+      }
+    },
+    "webm:vp8:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "ok-vp8-vorbis.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "ok-vp8-vorbis.webm"
+      }
+    },
+    "webm:vp9:420p10": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-vp9-profile2.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-vp9-profile2.webm"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "concern-vp9-profile2.webm"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "concern-vp9-profile2.webm"
+      }
+    },
+    "webm:vp9:420p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "ok-vp9-opus.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "ok-vp9-opus.webm"
+      },
+      "ios_saf": {
+        "status": "plays",
+        "sample": "ok-vp9-opus.webm"
+      },
+      "safari": {
+        "status": "plays",
+        "sample": "ok-vp9-opus.webm"
+      }
+    },
+    "webm:vp9:444p8": {
+      "chrome": {
+        "status": "plays",
+        "sample": "concern-vp9-444.webm"
+      },
+      "firefox": {
+        "status": "plays",
+        "sample": "concern-vp9-444.webm"
+      },
+      "ios_saf": {
+        "status": "fails",
+        "sample": "concern-vp9-444.webm"
+      },
+      "safari": {
+        "status": "fails",
+        "sample": "concern-vp9-444.webm"
+      }
+    }
+  }
+}

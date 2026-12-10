@@ -1,4 +1,5 @@
 import { basename, isAbsolute, relative } from 'node:path'
+import { marks as gridMarks, testedReasons } from './grid.js'
 
 const codes = { bold: 1, dim: 2, red: 31, green: 32, yellow: 33, magenta: 35 }
 const frames = ['⠋', '⠙', '⠹', '⠸', '⠼', '⠴', '⠦', '⠧', '⠇', '⠏']
@@ -62,12 +63,56 @@ const summary = (files, { color = false } = {}) => {
 
 const format = (report, options) => [...report.files.map((file) => fileBlock(file, options)), '', summary(report.files, options)].join('\n')
 
-// Prints files in order as they finish; the spinner (TTY only) names the file being waited on.
-// Only files with problems or read errors are printed, unless verbose.
-const reporter = (stream, { color = false, verbose = false } = {}) => {
+// Prints the grid: a header, then one row per file in order as they finish, with a spinner
+// (TTY only) naming the file being waited on. With problemOnly, rows without a ✘ are skipped.
+// With verbose, each row is followed by the reasons behind it (problems and concerns).
+// Terminal columns a string takes up. String length is not enough: macOS often stores accented
+// names decomposed ("e" + combining accent, 2 code units, 1 column), emoji take 2 code units,
+// and CJK and emoji take 2 columns.
+const segmenter = new Intl.Segmenter()
+const wide = /[ᄀ-ᅟ⺀-〾ぁ-㏿㐀-䶿一-鿿ꀀ-꓏가-힣豈-﫿︰-﹏＀-｠￠-￦]|[\u{1f300}-\u{1f64f}\u{1f900}-\u{1f9ff}\u{20000}-\u{3fffd}]|\p{Emoji_Presentation}|️/u
+const graphemes = (text) => [...segmenter.segment(text)].map(({ segment }) => ({ segment, width: wide.test(segment) ? 2 : 1 }))
+const textWidth = (text) => graphemes(text).reduce((sum, item) => sum + item.width, 0)
+// Fits text into exactly `width` columns: padded with spaces, or cut from the left behind "…".
+const fitLeft = (text, width) => {
+  const parts = graphemes(text)
+  let used = parts.reduce((sum, item) => sum + item.width, 0)
+  if (used <= width) { return text + ' '.repeat(width - used) }
+  let start = 0
+  while (used > width - 1) { used -= parts[start++].width }
+  return `…${parts.slice(start).map((item) => item.segment).join('')}${' '.repeat(width - 1 - used)}`
+}
+// Control characters (a newline in a filename, say) would break the row; show them as "?".
+const printable = (text) => text.replace(/\p{Cc}/gu, '?')
+
+const markColors = { plays: 'green', fails: 'red', unknown: 'dim' }
+// The name column fits the longest name, up to this many characters (fewer in a narrow terminal).
+const maxName = 80
+// Grid rows name files relative to the input they came from (bases: absolute directories, one per input).
+// A file outside every base, e.g. an input that matched nothing, falls back to displayPath.
+const gridPath = (path, bases = []) => {
+  const base = bases.find((dir) => {
+    const shown = relative(dir, path)
+    return shown && !shown.startsWith('..') && !isAbsolute(shown)
+  })
+  return base ? relative(base, path) : displayPath(path)
+}
+
+const reporter = (stream, { color = false, verbose = false, browsers = [], problemOnly = false, bases = [] } = {}) => {
   const paint = painter(color)
   const live = Boolean(stream.isTTY)
-  const options = () => ({ color, verbose, width: stream.columns || 100 })
+  const width = () => stream.columns || 100
+  // Every browser column is as wide as the longest name shown; names and marks are centred in it.
+  const cell = Math.max(1, ...browsers.map(({ name }) => name.length))
+  const center = (text) => {
+    const left = Math.floor((cell - text.length) / 2)
+    return ' '.repeat(left) + text + ' '.repeat(cell - text.length - left)
+  }
+  const gridWidth = browsers.length * (cell + 2)
+  let nameWidth = 0
+  let started = false
+  let early = []
+  let shown = 0
   let pending = []
   let index = 0
   let frame = 0
@@ -83,18 +128,42 @@ const reporter = (stream, { color = false, verbose = false } = {}) => {
     timer = undefined
     clear()
   }
+  // Paths too long for the terminal (after the browser columns) keep their end, e.g. "…ason1/S01E01.mp4".
+  const header = () => `${' '.repeat(nameWidth)}${browsers.map(({ name }) => `  ${paint(center(name), 'bold')}`).join('')}`.trimEnd()
+  const row = (file) => {
+    const verdicts = file.playback
+    const marks = browsers.map(({ name }) => `  ${paint(center(gridMarks[verdicts[name]]), markColors[verdicts[name]], ...(verdicts[name] === 'unknown' ? [] : ['bold']))}`)
+    const lines = [`${paint(fitLeft(printable(gridPath(file.file, bases)), nameWidth), 'dim')}${marks.join('')}`.trimEnd()]
+    if (verbose) {
+      const tested = testedReasons(file, browsers).map((message) => ({ severity: 'problem', rule: 'tested', message }))
+      lines.push(...fileBlock({ ...file, issues: [...tested, ...file.issues] }, { color, verbose, width: width() }).split('\n').slice(1))
+    }
+    return lines.join('\n')
+  }
+  const print = (file) => {
+    if (!file || (problemOnly && !Object.values(file.playback).includes('fails'))) { return }
+    if (!shown++) { stream.write(`${header()}\n`) }
+    stream.write(`${row(file)}\n`)
+  }
   return {
     start: (files) => {
+      started = true
       pending = files
+      const names = [...early.filter(Boolean).map((file) => file.file), ...files].map((file) => textWidth(printable(gridPath(file, bases))))
+      nameWidth = Math.max(4, Math.min(Math.max(0, ...names), maxName, width() - gridWidth - 1))
+      early.forEach(print)
+      early = []
       if (!live || !files.length) { return }
       stream.write('\u001b[?25l')
       draw()
       timer = setInterval(draw, 80)
     },
     // A null result means the file was filtered out, so nothing is printed for it.
+    // Results that arrive before start (inputs that matched nothing) wait until the column width is known.
     result: (file) => {
+      if (!started) { early.push(file); return }
       clear()
-      if (file && (verbose || ['problem', 'error'].includes(file.status))) { stream.write(`${fileBlock(file, options())}\n`) }
+      print(file)
       if (!timer) { return }
       index += 1
       if (index < pending.length) { draw() } else { stop() }
@@ -103,12 +172,26 @@ const reporter = (stream, { color = false, verbose = false } = {}) => {
       stop()
       if (live) { stream.write('\u001b[?25h') }
       if (!files) { return }
-      stream.write(`\n${summary(files, options())}\n`)
-      if (!verbose && files.some((file) => file.issues.some((issue) => issue.severity === 'concern'))) {
-        stream.write(`${paint('Concerns are hidden; use --verbose or --json to see them.', 'dim')}\n`)
-      }
+      stream.write(`\n${gridSummary(files, { color, problemOnly })}\n`)
     }
   }
+}
+
+// e.g. "40 files · ✘ 6 problems · - 3 unverified · 2 unreadable", or "40 files · ✔ all pass".
+// A problem is a file with a ✘ in at least one column (unreadable files are counted in both);
+// unverified is a file with no ✘ but a - (no data) somewhere. "All pass" means ✔ in every column.
+const gridSummary = (files, { color = false, problemOnly = false } = {}) => {
+  const paint = painter(color)
+  const failing = files.filter((file) => Object.values(file.playback).includes('fails')).length
+  const unverified = files.filter((file) => !Object.values(file.playback).includes('fails') && Object.values(file.playback).includes('unknown')).length
+  const unreadable = files.filter((file) => file.status === 'error').length
+  const parts = [`${files.length} ${files.length === 1 ? 'file' : 'files'}`]
+  if (failing) { parts.push(paint(`${gridMarks.fails} ${failing} ${failing === 1 ? 'problem' : 'problems'}`, 'red', 'bold')) }
+  if (unverified) { parts.push(paint(`${gridMarks.unknown} ${unverified} unverified`, 'yellow')) }
+  if (!failing && !unverified) { parts.push(paint(`${gridMarks.plays} all pass`, 'green', 'bold')) }
+  if (unreadable) { parts.push(paint(`${unreadable} unreadable`, 'magenta')) }
+  if (problemOnly && files.length > failing) { parts.push(paint(`${files.length - failing} hidden`, 'dim')) }
+  return parts.join(' · ')
 }
 
 const systems = ['macos', 'windows', 'linux', 'ios', 'android']
@@ -117,15 +200,16 @@ const usage = (browsers) => ({
   commands: [['rules', 'list every rule'], ['support', 'show the browser support snapshot']],
   options: [
     ['--audio, --video', 'only check audio or video files'],
-    ['--browsers <list>', 'comma-separated browsers to target (alias: --browser)'],
+    ['--browsers <list>', 'comma-separated browser columns, e.g. firefox,chrome (alias: --browser)'],
+    ['--problem-only', "only list files with a ✘ (won't play) somewhere"],
     ['--os <name>', 'operating system to target'],
     ['--deep', 'decode every frame to find corruption (slow)'],
     ['--fail-on <level>', 'exit 1 on any problem (default) or concern'],
-    ['-v, --verbose', 'also list passing files, and concerns beneath each file'],
+    ['-v, --verbose', 'list the reasons (problems and concerns) beneath each file'],
     ['--concurrency <n>', 'files to check at once (default 4)'],
     ['--overrides <file>', 'JSON file of support overrides'],
     ['--ffprobe <path>', 'path to the ffprobe binary'],
-    ['--json', 'print the full report as JSON'],
+    ['--json', 'print the report as JSON, with the same browsers and filtering'],
     ['--version', 'print the version'],
     ['-h, --help', 'show this help']
   ],
@@ -152,5 +236,5 @@ const help = ({ name, version, description }, browsers, { color = false } = {}) 
   ].join('\n')
 }
 
-export { fileBlock, summary, reporter, usage, help }
+export { fileBlock, summary, gridSummary, gridPath, textWidth, reporter, usage, help }
 export default format

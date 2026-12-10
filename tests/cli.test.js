@@ -1,9 +1,10 @@
 import test from 'tape'
 import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { fileBlock, summary, reporter } from '../cli/format.js'
+import { fileBlock, summary, gridSummary, reporter, gridPath, textWidth } from '../cli/format.js'
 import analyze from '../src/analyze.js'
 import { parseDiagnostics } from '../src/probe.js'
+import { verdict, playback, pickBrowsers } from '../cli/grid.js'
 
 const cli = fileURLToPath(new URL('../cli/index.js', import.meta.url))
 const run = (args) => new Promise((resolve) => {
@@ -34,27 +35,100 @@ test('problems are listed one line each, inside the given width, without concern
   t.end()
 })
 
-test('by default only files with problems or read errors are printed', (t) => {
+const support = (status) => ({ chrome: { status }, firefox: { status: 'supported' } })
+const browsers = [{ name: 'chrome', target: 'chrome' }, { name: 'firefox', target: 'firefox' }]
+
+test('the grid prints a header and one row per file', (t) => {
   const files = [
     { file: '/media/ok.mp4', status: 'passed', issues: [], errors: [] },
-    { file: '/media/meh.mp4', status: 'concern', errors: [], issues: [issue('concern', 'mp4-faststart', 'late index')] },
     { file: '/media/bad.mp4', status: 'problem', errors: [], issues: [issue('problem', 'decode-error', 'h264: broken')] },
     { file: '/media/gone.mp4', status: 'error', issues: [], errors: [{ message: 'moov atom not found' }] }
   ]
   const print = (options) => {
     let out = ''
-    const progress = reporter({ write: (text) => { out += text } }, options)
+    const progress = reporter({ write: (text) => { out += text } }, { browsers, ...options })
     progress.start(files.map((file) => file.file))
-    files.forEach(progress.result)
-    progress.done(files)
-    return out
+    files.forEach((file) => progress.result({ ...file, playback: playback(file, browsers) }))
+    progress.done(files.map((file) => ({ ...file, playback: playback(file, browsers) })))
+    return out.split('\n')
   }
-  const quiet = print({})
-  t.notOk(quiet.includes('ok.mp4') || quiet.includes('meh.mp4'))
-  t.ok(quiet.includes('✖ /media/bad.mp4') && quiet.includes('⊘ /media/gone.mp4'))
-  t.ok(quiet.includes('· 4 files') && quiet.includes('--verbose'))
-  const verbose = print({ verbose: true })
-  t.ok(['✔ /media/ok.mp4', '⚠ /media/meh.mp4', 'mp4-faststart', '✖ /media/bad.mp4'].every((text) => verbose.includes(text)))
+  const lines = print({})
+  t.equal(lines[0], `${' '.repeat(15)}  chrome   firefox`)
+  t.equal(lines[1], '/media/ok.mp4       ✔        ✔')
+  t.equal(lines[2], '/media/bad.mp4      ✘        ✘')
+  t.ok(lines[3].startsWith('/media/gone.mp4'))
+  t.ok(lines.includes('3 files · ✘ 2 problems · 1 unreadable'))
+  t.equal(gridSummary([{ status: 'passed', playback: { chrome: 'plays', firefox: 'unknown' } }]), '1 file · - 1 unverified')
+  t.equal(gridSummary([{ status: 'passed', playback: { chrome: 'plays', firefox: 'plays' } }]), '1 file · ✔ all pass')
+  t.notOk(lines.some((line) => line.includes('decode-error')))
+  const filtered = print({ problemOnly: true })
+  t.notOk(filtered.some((line) => line.includes('ok.mp4')))
+  t.ok(filtered.some((line) => line.includes('1 hidden')))
+  t.ok(print({ verbose: true }).some((line) => line.includes('decode-error')))
+  t.end()
+})
+
+test('grid rows are relative to the given path, and long ones keep their end', (t) => {
+  t.equal(gridPath('/media/tv/season1/S01E01.mp4', ['/elsewhere', '/media/tv']), 'season1/S01E01.mp4')
+  t.equal(gridPath('/media/a.mp4', []), '/media/a.mp4')
+  let out = ''
+  const progress = reporter({ write: (text) => { out += text }, columns: 30 }, { browsers, bases: ['/media'] })
+  const file = { file: `/media/${'x'.repeat(40)}/S01E01.mp4`, status: 'passed', issues: [], errors: [] }
+  progress.start([file.file])
+  progress.result({ ...file, playback: playback(file, browsers) })
+  const row = out.split('\n')[1]
+  t.ok(row.startsWith('…') && row.includes('S01E01.mp4     ✔'))
+  t.ok(row.length <= 30)
+  out = ''
+  const wide = reporter({ write: (text) => { out += text }, columns: 300 }, { browsers, bases: ['/media'] })
+  const long = { ...file, file: `/media/${'y'.repeat(150)}.mp4` }
+  wide.start([long.file])
+  wide.result({ ...long, playback: playback(long, browsers) })
+  t.equal(out.split('\n')[1].indexOf('✔'), 85)
+  t.end()
+})
+
+test('accented, emoji and CJK names keep the columns lined up', (t) => {
+  let out = ''
+  const progress = reporter({ write: (text) => { out += text }, columns: 40 }, { browsers, bases: ['/m'] })
+  const names = ['Cafe\u0301 Society.mp4', 'Hello 🎬 world.mp4', '千と千尋の神隠し.mp4', `Amélie ${'ü'.repeat(30)}.mp4`, 'tab\there.mp4']
+  const files = names.map((name) => ({ file: `/m/${name}`, status: 'passed', issues: [], errors: [] }))
+  progress.start(files.map((file) => file.file))
+  files.forEach((file) => progress.result({ ...file, playback: playback(file, browsers) }))
+  const rows = out.split('\n').slice(1, 6)
+  const column = (row) => textWidth(row.slice(0, row.indexOf('✔')))
+  t.ok(rows.every((row) => column(row) === column(rows[0])), rows.join('\n'))
+  t.ok(rows[3].startsWith('…') && rows[4].startsWith('tab?here'))
+  t.end()
+})
+
+test('a browser column is ✘ only where every track of a type is unsupported', (t) => {
+  const file = {
+    status: 'problem', errors: [],
+    streams: [{ index: 0, codec_type: 'video' }, { index: 1, codec_type: 'audio' }],
+    assessments: [{ stream: 0, support: support('supported') }, { stream: 1, support: support('unsupported') }],
+    issues: [{ ...issue('problem', 'codec-support', 'x'), support: support('unsupported') }]
+  }
+  t.equal(verdict(file, 'chrome'), 'fails')
+  t.equal(verdict(file, 'firefox'), 'plays')
+  t.end()
+})
+
+test('unknown codecs or containers are "no data"; conditional support and other concerns still play', (t) => {
+  const base = { status: 'concern', errors: [], streams: [{ index: 0, codec_type: 'video' }] }
+  t.equal(verdict({ ...base, assessments: [{ stream: 0, support: support('unknown') }], issues: [] }, 'chrome'), 'unknown')
+  t.equal(verdict({ ...base, assessments: [{ stream: 0, support: support('conditional') }], issues: [] }, 'chrome'), 'plays')
+  t.equal(verdict({ ...base, assessments: [], issues: [{ ...issue('concern', 'container-support', 'x'), support: support('unknown') }] }, 'firefox'), 'unknown')
+  t.equal(verdict({ ...base, assessments: [{ stream: 0, support: support('supported') }], issues: [{ ...issue('concern', 'hdr-color', 'x'), support: support('unknown') }] }, 'chrome'), 'plays')
+  t.equal(verdict({ status: 'error', streams: [], assessments: [], issues: [], errors: [{ message: 'x' }] }, 'chrome'), 'fails')
+  t.end()
+})
+
+test('--browsers picks columns by their short names', (t) => {
+  const known = ['chrome', 'firefox', 'safari', 'edge', 'ios_saf', 'and_chr', 'and_ff']
+  t.deepEqual(pickBrowsers([], known).map((browser) => browser.name), ['chrome', 'firefox', 'safari', 'edge', 'ios', 'android'])
+  t.deepEqual(pickBrowsers(['Firefox', 'ios', 'ios_saf'], known), [{ name: 'firefox', target: 'firefox' }, { name: 'ios', target: 'ios_saf' }])
+  t.throws(() => pickBrowsers(['opera'], known), /Unknown browser: opera/)
   t.end()
 })
 
@@ -114,12 +188,23 @@ test('Apple-only HEVC advice needs a Safari target', (t) => {
 test('--help lists the options', async (t) => {
   const { code, stdout } = await run(['--help'])
   t.equal(code, 0)
-  t.ok(['--concurrency', '--verbose', '--deep', '--browser', 'firefox'].every((text) => stdout.includes(text)))
+  t.ok(['--concurrency', '--verbose', '--deep', '--browser', '--problem-only', 'firefox', 'android'].every((text) => stdout.includes(text)))
 })
 
 test('invalid usage exits 2', async (t) => {
   t.equal((await run(['tests/fixtures', '--concurrency=0'])).code, 2)
   t.equal((await run([])).code, 2)
+  t.equal((await run(['tests/fixtures', '--browsers=opera'])).code, 2)
+})
+
+test('--json follows --browsers and --problem-only', async (t) => {
+  const { stdout } = await run(['tests/fixtures/baseline.mp4', 'tests/fixtures/invalid-box.mp4', '--json', '--browsers=firefox,ios'])
+  const report = JSON.parse(stdout)
+  t.deepEqual(report.browsers, ['firefox', 'ios'])
+  t.deepEqual(report.files.map((file) => Object.keys(file.playback)), [['firefox', 'ios'], ['firefox', 'ios']])
+  t.deepEqual(report.files[1].playback, { firefox: 'fails', ios: 'fails' })
+  const filtered = JSON.parse((await run(['tests/fixtures/baseline.mp4', 'tests/fixtures/invalid-box.mp4', '--json', '--problem-only'])).stdout)
+  t.deepEqual(filtered.files.map((file) => file.file.split('/').pop()), ['invalid-box.mp4'])
 })
 
 test('a missing FFprobe fails once', async (t) => {
